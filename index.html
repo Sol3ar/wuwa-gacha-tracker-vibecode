@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명조 튜닝 확률 계산기 — 초안 선택</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wuwa_convene_theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0b0f17;
+      --bg-card: #121826;
+      --bg-elevated: #1a2234;
+      --bg-hover: #212b42;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #e6b85c;
+      --gold-soft: rgba(230, 184, 92, 0.14);
+      --gold-border: rgba(230, 184, 92, 0.35);
+      --cyan: #4fd1c5;
+      --cyan-soft: rgba(79, 209, 197, 0.14);
+      --cyan-border: rgba(79, 209, 197, 0.35);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.35);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border: #dce3ef;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --gold: #b47b16;
+      --gold-soft: rgba(180, 123, 22, 0.11);
+      --gold-border: rgba(180, 123, 22, 0.35);
+      --cyan: #0d9488;
+      --cyan-soft: rgba(13, 148, 136, 0.11);
+      --cyan-border: rgba(13, 148, 136, 0.35);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.1);
+      --purple-border: rgba(109, 40, 217, 0.32);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold-soft), var(--cyan-soft));
+      border: 1px solid var(--gold-border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-theme {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .btn-theme:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    .hero {
+      margin-bottom: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-v1 {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .badge-v2 {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple-border);
+    }
+
+    .card h2 {
+      margin: 10px 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .cta:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .cta-v1 {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .cta-v2 {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple-border);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer-note a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    .footer-note a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">鳴</div>
+        <div class="brand-title">명조 튜닝 확률 계산기</div>
+      </div>
+      <button id="themeToggle" class="btn-theme" type="button" aria-label="테마 전환">
+        <span id="themeIcon" aria-hidden="true">☀️</span>
+        <span id="themeLabel">라이트 모드</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>개인용 명조 튜닝 확률 계산기 초안</h1>
+      <p>소프트 천장(66~70 +4%, 71~75 +8%, 76~79 +9%, 80 확정) 기반의 정확한 DP 확률 계산기입니다. 원하는 버전을 선택해 바로 열어보세요.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div>
+          <span class="badge badge-v1">v1 기본 초안</span>
+          <h2>핵심 재화 · 목표 달성 확률</h2>
+          <p>복잡한 부가 옵션 없이, 현재 보유 중인 재화와 스택만으로 목표 달성 확률을 깔끔하게 계산합니다.</p>
+          <ul>
+            <li>달빛, 별의 소리, 금빛/울린 파도의 무늬 입력</li>
+            <li>캐릭터·무기 현재 스택 및 반천장(50/50) / 확정(100%) 선택</li>
+            <li>목표 캐릭터(0~7명) · 목표 무기(0~5개) 달성 확률 계산</li>
+            <li>누적 확률 그래프 및 목표 확률(50%~100%)별 추가 필요 별의 소리</li>
+          </ul>
+        </div>
+        <a class="cta cta-v1" href="v1-basic.html">v1 기본 버전 열기 →</a>
+      </article>
+
+      <article class="card">
+        <div>
+          <span class="badge badge-v2">v2 확장 초안</span>
+          <h2>여파의 산호 + 미래 예상 재화 포함</h2>
+          <p>v1의 모든 기능에 더해, 뽑기 중 돌려받는 산호 페이백, 돌파 교환, 향후 모일 재화까지 함께 시뮬레이션합니다.</p>
+          <ul>
+            <li>보유 여파의 산호 &amp; 픽업 캐릭터 돌파 교환(최대 2회, 회당 360개)</li>
+            <li>뽑기당 평균 산호 페이백(미풀돌/일반/다수 풀돌/직접 입력)</li>
+            <li>남은 산호 8개 = 1뽑 무늬 자동 환전 옵션</li>
+            <li>미래 획득 예상 재화 입력 및 현재 vs 예상 포함 비교 대시보드</li>
+          </ul>
+        </div>
+        <a class="cta cta-v2" href="v2-extended.html">v2 확장 버전 열기 →</a>
+      </article>
+    </section>
+
+    <p class="footer-note">
+      확률 기준 참고: <a href="https://wutheringwaves.kurogames.com/en/main/news/detail/5830" target="_blank" rel="noopener noreferrer">Wuthering Waves Official Notice #5830</a> · 다크/라이트 모드 설정 및 입력값은 브라우저에 자동 저장됩니다.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const THEME_KEY = 'wuwa_convene_theme';
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+
+      function updateThemeButton() {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        icon.textContent = isLight ? '🌙' : '☀️';
+        label.textContent = isLight ? '다크 모드' : '라이트 모드';
+      }
+
+      btn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+        updateThemeButton();
+      });
+
+      updateThemeButton();
+    })();
+  </script>
+</body>
+</html>

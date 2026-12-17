@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명조 튜닝 확률 계산기 — v2 확장 초안</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wuwa_convene_theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0b0f17;
+      --bg-card: #121826;
+      --bg-elevated: #1a2234;
+      --bg-input: #141c2c;
+      --bg-hover: #212b42;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --gold: #e6b85c;
+      --gold-soft: rgba(230, 184, 92, 0.14);
+      --gold-border: rgba(230, 184, 92, 0.35);
+      --cyan: #4fd1c5;
+      --cyan-soft: rgba(79, 209, 197, 0.14);
+      --cyan-border: rgba(79, 209, 197, 0.35);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --chart-axis: #94a3b8;
+      --chart-area: rgba(79, 209, 197, 0.16);
+      --chart-line: #4fd1c5;
+      --chart-marker: #e6b85c;
+      --chart-future: #a78bfa;
+      --tooltip-bg: #0f172a;
+      --tooltip-border: rgba(255, 255, 255, 0.18);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #f8fafc;
+      --bg-hover: #eef2f7;
+      --border: #dce3ef;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --gold: #b47b16;
+      --gold-soft: rgba(180, 123, 22, 0.11);
+      --gold-border: rgba(180, 123, 22, 0.35);
+      --cyan: #0d9488;
+      --cyan-soft: rgba(13, 148, 136, 0.11);
+      --cyan-border: rgba(13, 148, 136, 0.35);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.1);
+      --purple-border: rgba(109, 40, 217, 0.32);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --chart-grid: rgba(71, 85, 105, 0.14);
+      --chart-axis: #475569;
+      --chart-area: rgba(13, 148, 136, 0.14);
+      --chart-line: #0d9488;
+      --chart-marker: #b47b16;
+      --chart-future: #6d28d9;
+      --tooltip-bg: #ffffff;
+      --tooltip-border: #cbd5e1;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--gold-soft), var(--purple-soft));
+      border: 1px solid var(--gold-border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 15px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--purple-soft);
+      color: var(--purple);
+      border: 1px solid var(--purple-border);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      color: var(--purple);
+      border-color: var(--purple-border);
+      background: var(--purple-soft);
+    }
+
+    .btn-theme, .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-theme:hover, .btn-ghost:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 22px 20px 48px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .field-grid, .field-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      gap: 6px;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-soft);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .segmented-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-border);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-row small {
+      display: block;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 11.5px;
+    }
+
+    .switch {
+      appearance: none;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.15s ease;
+    }
+
+    .switch:checked {
+      background: var(--cyan);
+    }
+
+    .switch:checked::after {
+      transform: translateX(18px);
+    }
+
+    .badge-guaranteed {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      border: 1px solid var(--cyan-border);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .mini-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .mini-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .alert-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .alert-banner.visible {
+      display: block;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-compare-card {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compare-big {
+      font-size: 34px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .gain-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-safe { background: var(--success-soft); color: var(--success); }
+    .status-likely { background: var(--cyan-soft); color: var(--cyan); }
+    .status-even { background: var(--warn-soft); color: var(--warn); }
+    .status-lucky { background: var(--gold-soft); color: var(--gold); }
+    .status-low { background: var(--danger-soft); color: var(--danger); }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-card-metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .big-num {
+      font-size: 25px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gold-text { color: var(--gold); }
+    .cyan-text { color: var(--cyan); }
+    .purple-text { color: var(--purple); }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kv-row strong {
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--tooltip-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    details.ref-details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    details.ref-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .ref-body {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">鳴</div>
+        <div>
+          <div class="brand-title">명조 튜닝 확률 계산기</div>
+        </div>
+        <span class="version-badge">v2 확장 초안 (산호 + 미래 재화)</span>
+      </div>
+      <nav class="nav-actions" aria-label="버전 및 테마 전환">
+        <a class="nav-link" href="index.html">홈</a>
+        <a class="nav-link" href="v1-basic.html">v1 기본</a>
+        <a class="nav-link active" href="v2-extended.html">v2 확장</a>
+        <button id="themeToggle" class="btn-theme" type="button" aria-label="테마 전환">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+          <span id="themeLabel">라이트 모드</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="layout">
+      <!-- Left: Inputs -->
+      <section class="stack-col" aria-label="보유 재화, 산호 및 목표 입력">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">현재 보유 재화</h2>
+            <button id="resetBtn" class="btn-ghost" type="button">초기화</button>
+          </div>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">달빛 <span class="field-hint">1:1 환산</span></span>
+              <input id="lunite" type="number" min="0" step="1" value="0" />
+            </label>
+            <label class="field">
+              <span class="field-label">별의 소리 <span class="field-hint">160당 1뽑</span></span>
+              <input id="astrite" type="number" min="0" step="1" value="16000" />
+            </label>
+            <label class="field">
+              <span class="field-label">금빛 파도의 무늬 <span class="field-hint">캐릭터 전용</span></span>
+              <input id="radiantTides" type="number" min="0" step="1" value="10" />
+            </label>
+            <label class="field">
+              <span class="field-label">울린 조수의 무늬 <span class="field-hint">무기 전용</span></span>
+              <input id="forgingTides" type="number" min="0" step="1" value="0" />
+            </label>
+          </div>
+          <div class="summary-strip">
+            <div class="mini-stat">
+              <div class="mini-stat-label">현재 공용</div>
+              <div id="statCurShared" class="mini-stat-val cyan-text">0회</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">예상 포함 공용</div>
+              <div id="statFutShared" class="mini-stat-val purple-text">0회</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">여파의 산호</div>
+              <div id="statCoral" class="mini-stat-val gold-text">0개</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">여파의 산호 옵션</h2>
+            <span class="section-tag">Afterglow Coral</span>
+          </div>
+          <div class="stack-col">
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">보유 여파의 산호</span>
+                <input id="ownedCoral" type="number" min="0" step="1" value="120" />
+              </label>
+              <div class="field">
+                <span class="field-label">돌파 교환 <span class="field-hint">회당 360개</span></span>
+                <div class="segmented segmented-3" role="group" aria-label="산호로 픽업 캐릭터 돌파 교환 수">
+                  <button type="button" data-exchange="0" class="active">0회</button>
+                  <button type="button" data-exchange="1">1회 (360)</button>
+                  <button type="button" data-exchange="2">2회 (720)</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                뽑기 중 산호 페이백 반영
+                <small>4성·5성 획득 시 평균 산호 환급을 계산에 포함</small>
+              </span>
+              <input id="enableCoralPayback" class="switch" type="checkbox" checked />
+            </label>
+
+            <div id="paybackPresetBox" class="field-grid">
+              <label class="field">
+                <span class="field-label">뽑기당 평균 산호</span>
+                <select id="coralPreset">
+                  <option value="0.55">미풀돌 계정 (0.55개/뽑)</option>
+                  <option value="0.80" selected>일반 계정 (0.80개/뽑)</option>
+                  <option value="1.05">다수 풀돌 (1.05개/뽑)</option>
+                  <option value="custom">직접 입력</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">수치 <span class="field-hint">개/뽑</span></span>
+                <input id="coralPerPull" type="number" min="0" max="5" step="0.05" value="0.80" />
+              </label>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                남은 산호를 무늬로 환전
+                <small>돌파 교환 후 남는 산호를 8개 = 1뽑으로 자동 전환</small>
+              </span>
+              <input id="useCoralForTides" class="switch" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">미래 획득 예상 재화</h2>
+            <span class="section-tag">Future Income</span>
+          </div>
+          <div class="field-grid-3">
+            <label class="field">
+              <span class="field-label">예상 별의 소리</span>
+              <input id="futureAstrite" type="number" min="0" step="1" value="8000" />
+            </label>
+            <label class="field">
+              <span class="field-label">예상 금빛 무늬</span>
+              <input id="futureRadiant" type="number" min="0" step="1" value="5" />
+            </label>
+            <label class="field">
+              <span class="field-label">예상 울린 무늬</span>
+              <input id="futureForging" type="number" min="0" step="1" value="0" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">현재 스택 &amp; 목표</h2>
+            <span class="section-tag">Pity &amp; Target</span>
+          </div>
+          <div class="stack-col">
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">캐릭터 현재 스택 <span class="field-hint">0~79</span></span>
+                <input id="charPity" type="number" min="0" max="79" step="1" value="0" />
+              </label>
+              <div class="field">
+                <span class="field-label">다음 5성 캐릭터</span>
+                <div class="segmented" role="group" aria-label="캐릭터 반천장 또는 확정 선택">
+                  <button id="btnHalfPity" type="button" class="active">반천장 (50/50)</button>
+                  <button id="btnGuaranteed" type="button">확정 (100%)</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">무기 현재 스택 <span class="field-hint">0~79</span></span>
+                <input id="weaponPity" type="number" min="0" max="79" step="1" value="0" />
+              </label>
+              <div class="field">
+                <span class="field-label">무기 배너 규칙</span>
+                <div class="badge-guaranteed">100% 픽업 확정</div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">목표 픽업 캐릭터</span>
+                <select id="targetChar">
+                  <option value="0">0명 (안 뽑음)</option>
+                  <option value="1" selected>1명 (명함)</option>
+                  <option value="2">2명 (1돌)</option>
+                  <option value="3">3명 (2돌)</option>
+                  <option value="4">4명 (3돌)</option>
+                  <option value="5">5명 (4돌)</option>
+                  <option value="6">6명 (5돌)</option>
+                  <option value="7">7명 (풀돌)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">목표 픽업 무기</span>
+                <select id="targetWeapon">
+                  <option value="0">0개 (안 뽑음)</option>
+                  <option value="1" selected>1개 (명함)</option>
+                  <option value="2">2개 (2공진)</option>
+                  <option value="3">3개 (3공진)</option>
+                  <option value="4">4개 (4공진)</option>
+                  <option value="5">5개 (풀공진)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Dashboard -->
+      <section class="stack-col" aria-label="계산 결과 대시보드">
+        <div id="coralWarning" class="alert-banner" role="alert"></div>
+
+        <div class="compare-grid">
+          <div class="card hero-compare-card">
+            <div class="compare-top">
+              <span class="section-tag">현재 보유 기준</span>
+              <span id="curStatusBadge" class="status-badge status-even">계산 중</span>
+            </div>
+            <div id="curProbBig" class="compare-big cyan-text">0.00%</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>보유 공용 뽑기</span><strong id="curPullSummary">0뽑</strong></div>
+              <div class="kv-row"><span>실제 가챠 캐릭터 목표</span><strong id="effectiveCharText">1명</strong></div>
+            </div>
+          </div>
+
+          <div class="card hero-compare-card">
+            <div class="compare-top">
+              <span class="section-tag">예상 재화 포함</span>
+              <span id="gainBadge" class="gain-badge">+0.00%p</span>
+            </div>
+            <div id="futProbBig" class="compare-big purple-text">0.00%</div>
+            <div class="kv-list">
+              <div class="kv-row"><span>예상 포함 공용 뽑기</span><strong id="futPullSummary">0뽑</strong></div>
+              <div class="kv-row"><span>산호 돌파 교환 차감</span><strong id="coralExchangeSummary">0회 (0개)</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">캐릭터 목표 단독 확률 (예상 포함)</h3>
+              <span class="section-tag">Resonator</span>
+            </div>
+            <div class="sub-card-metric">
+              <span id="charProbText" class="big-num gold-text">0.00%</span>
+              <span id="charTargetLabel" class="field-hint">명함 (1명)</span>
+            </div>
+            <div class="progress-track">
+              <div id="charBar" class="progress-fill" style="width: 0%; background: var(--gold);"></div>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span>가챠로 뽑을 수 / 기댓값</span><strong id="charExpText">1명 / 0.0회</strong></div>
+              <div class="kv-row"><span>무늬 차감 후 평균 공용</span><strong id="charExtraExpText">0.0회</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">무기 목표 단독 확률 (예상 포함)</h3>
+              <span class="section-tag">Weapon</span>
+            </div>
+            <div class="sub-card-metric">
+              <span id="weaponProbText" class="big-num cyan-text">0.00%</span>
+              <span id="weaponTargetLabel" class="field-hint">명함 (1개)</span>
+            </div>
+            <div class="progress-track">
+              <div id="weaponBar" class="progress-fill" style="width: 0%; background: var(--cyan);"></div>
+            </div>
+            <div class="kv-list">
+              <div class="kv-row"><span>평균 소모 뽑기 (기댓값)</span><strong id="weaponExpText">0.0회</strong></div>
+              <div class="kv-row"><span>무늬 차감 후 평균 공용</span><strong id="weaponExtraExpText">0.0회</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">공용 뽑기 수별 누적 달성 확률 (산호 반영)</h3>
+            <span class="section-tag">Exact Joint DP</span>
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--chart-marker);"></span>현재 보유 기준</span>
+            <span><span class="legend-dot" style="background:var(--chart-future);"></span>예상 재화 포함</span>
+          </div>
+          <div class="chart-box" id="chartBox">
+            <svg id="cdfChart" class="chart-svg" viewBox="0 0 680 240" role="img" aria-label="공용 뽑기 수에 따른 누적 목표 달성 확률 그래프"></svg>
+            <div id="chartTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">목표 확률별 추가 필요 재화 (예상 재화 포함 기준)</h3>
+            <span class="section-tag">Milestones</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>목표 확률</th>
+                <th class="text-right">필요 공용 뽑기</th>
+                <th class="text-right">추가 필요 뽑기</th>
+                <th class="text-right">추가 필요 별의 소리</th>
+              </tr>
+            </thead>
+            <tbody id="milestoneBody"></tbody>
+          </table>
+        </div>
+
+        <details class="ref-details">
+          <summary>적용된 소프트 천장 · 여파의 산호 계산 모델 보기</summary>
+          <div class="ref-body">
+            <ul>
+              <li><strong>소프트 천장</strong>: 1~65 (0.8%), 66~70 (+4%/회), 71~75 (+8%/회), 76~79 (+9%/회), 80 (100%)</li>
+              <li><strong>여파의 산호</strong>: 가챠 캐릭터·무기 소모량 $(x, y)$의 결합 분포에서 획득 산호 $(x+y) \times \text{뽑기당 산호}$를 계산하고, 돌파 교환(회당 360개) 차감 후 남은 산호를 8개 = 1뽑으로 환전합니다.</li>
+              <li><strong>참고 공지</strong>: <a href="https://wutheringwaves.kurogames.com/en/main/news/detail/5830" target="_blank" rel="noopener noreferrer">Wuthering Waves Official Notice #5830</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'wuwa_convene_v2';
+      const THEME_KEY = 'wuwa_convene_theme';
+
+      const DEFAULTS = {
+        lunite: 0,
+        astrite: 16000,
+        radiantTides: 10,
+        forgingTides: 0,
+        ownedCoral: 120,
+        exchangeCopies: 0,
+        enableCoralPayback: true,
+        coralPreset: '0.80',
+        coralPerPull: 0.80,
+        useCoralForTides: true,
+        futureAstrite: 8000,
+        futureRadiant: 5,
+        futureForging: 0,
+        charPity: 0,
+        isGuaranteed: false,
+        weaponPity: 0,
+        targetChar: 1,
+        targetWeapon: 1
+      };
+
+      // --- Exact DP Engine ---
+      function getFiveStarRate(pullNumber) {
+        if (pullNumber <= 65) return 0.008;
+        if (pullNumber <= 70) return 0.008 + 0.04 * (pullNumber - 65);
+        if (pullNumber <= 75) return 0.208 + 0.08 * (pullNumber - 70);
+        if (pullNumber <= 79) return 0.608 + 0.09 * (pullNumber - 75);
+        return 1.0;
+      }
+
+      function singleFiveStarPMF(startPity) {
+        const pity = Math.max(0, Math.min(79, Math.floor(startPity)));
+        const maxSteps = 80 - pity;
+        const pmf = new Float64Array(maxSteps + 1);
+        let survival = 1.0;
+        for (let k = 1; k <= maxSteps; k++) {
+          const rate = Math.min(1.0, getFiveStarRate(pity + k));
+          pmf[k] = survival * rate;
+          survival *= (1.0 - rate);
+        }
+        return pmf;
+      }
+
+      function convolve(a, b) {
+        const res = new Float64Array(a.length + b.length - 1);
+        for (let i = 0; i < a.length; i++) {
+          const ai = a[i];
+          if (ai === 0) continue;
+          for (let j = 0; j < b.length; j++) {
+            res[i + j] += ai * b[j];
+          }
+        }
+        return res;
+      }
+
+      function weaponTargetPMF(count, startPity) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = singleFiveStarPMF(startPity);
+        const fresh = singleFiveStarPMF(0);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, fresh);
+        }
+        return pmf;
+      }
+
+      function charOneCopyPMF(startPity, isGuaranteed) {
+        const first = singleFiveStarPMF(startPity);
+        if (isGuaranteed) return first;
+        const second = convolve(first, singleFiveStarPMF(0));
+        const res = new Float64Array(second.length);
+        for (let i = 0; i < first.length; i++) res[i] += 0.5 * first[i];
+        for (let i = 0; i < second.length; i++) res[i] += 0.5 * second[i];
+        return res;
+      }
+
+      function charTargetPMF(count, startPity, isGuaranteed) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = charOneCopyPMF(startPity, isGuaranteed);
+        if (count === 1) return pmf;
+        const freshCopy = charOneCopyPMF(0, false);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, freshCopy);
+        }
+        return pmf;
+      }
+
+      function collapseByFreePulls(pmf, freePulls) {
+        const maxExtra = Math.max(0, pmf.length - 1 - freePulls);
+        const out = new Float64Array(maxExtra + 1);
+        for (let x = 0; x < pmf.length; x++) {
+          const ex = Math.max(0, x - freePulls);
+          out[ex] += pmf[x];
+        }
+        return out;
+      }
+
+      function sumUpTo(pmf, k) {
+        const limit = Math.min(k, pmf.length - 1);
+        let s = 0;
+        for (let i = 0; i <= limit; i++) s += pmf[i];
+        return Math.min(1.0, Math.max(0.0, s));
+      }
+
+      function expectedValue(pmf) {
+        let e = 0;
+        for (let i = 0; i < pmf.length; i++) e += i * pmf[i];
+        return e;
+      }
+
+      function computeScenario(params) {
+        const {
+          lunite, astrite, radiantTides, forgingTides,
+          ownedCoral, exchangeCopies, enableCoralPayback, coralPerPull, useCoralForTides,
+          charPity, isGuaranteed, weaponPity, targetChar, targetWeapon
+        } = params;
+
+        const totalAstriteEq = lunite + astrite;
+        const sharedPulls = Math.floor(totalAstriteEq / 160);
+        const remainderAstrite = totalAstriteEq % 160;
+
+        const effectiveCharTarget = Math.max(0, targetChar - exchangeCopies);
+        const cPMF = charTargetPMF(effectiveCharTarget, charPity, isGuaranteed);
+        const wPMF = weaponTargetPMF(targetWeapon, weaponPity);
+
+        const extraCharPMF = collapseByFreePulls(cPMF, radiantTides);
+        const extraWeaponPMF = collapseByFreePulls(wPMF, forgingTides);
+
+        const coralCost = exchangeCopies * 360;
+        const buckets = new Map();
+        let maxNet = 0;
+        let unachievableProb = 0;
+
+        for (let x = 0; x < cPMF.length; x++) {
+          const px = cPMF[x];
+          if (px === 0) continue;
+          const extraX = Math.max(0, x - radiantTides);
+          for (let y = 0; y < wPMF.length; y++) {
+            const py = wPMF[y];
+            if (py === 0) continue;
+            const pXY = px * py;
+            const earnedCoral = enableCoralPayback ? (x + y) * coralPerPull : 0;
+            const totalCoral = ownedCoral + earnedCoral;
+            const coralAfterExchange = totalCoral - coralCost;
+            const rawExtraShared = extraX + Math.max(0, y - forgingTides);
+
+            let netShared = rawExtraShared;
+            if (coralAfterExchange >= 0) {
+              const bonusPulls = useCoralForTides ? Math.floor(coralAfterExchange / 8) : 0;
+              netShared = Math.max(0, rawExtraShared - bonusPulls);
+            } else {
+              if (enableCoralPayback && coralPerPull > 0) {
+                const extraForCoral = Math.ceil((-coralAfterExchange) / coralPerPull);
+                netShared = rawExtraShared + extraForCoral;
+              } else {
+                unachievableProb += pXY;
+                continue;
+              }
+            }
+
+            if (netShared > maxNet) maxNet = netShared;
+            buckets.set(netShared, (buckets.get(netShared) || 0) + pXY);
+          }
+        }
+
+        const sharedNeededPMF = new Float64Array(maxNet + 1);
+        for (const [k, v] of buckets.entries()) {
+          sharedNeededPMF[k] = v;
+        }
+
+        const cdf = new Float64Array(sharedNeededPMF.length);
+        let acc = 0;
+        for (let i = 0; i < sharedNeededPMF.length; i++) {
+          acc += sharedNeededPMF[i];
+          cdf[i] = Math.min(1.0, acc);
+        }
+
+        const totalProb = sumUpTo(sharedNeededPMF, sharedPulls);
+        const charProb = effectiveCharTarget === 0
+          ? (ownedCoral >= coralCost || (enableCoralPayback && coralPerPull > 0) ? 1.0 : 0.0)
+          : sumUpTo(extraCharPMF, sharedPulls);
+        const weaponProb = sumUpTo(extraWeaponPMF, sharedPulls);
+
+        return {
+          sharedPulls,
+          remainderAstrite,
+          effectiveCharTarget,
+          totalProb,
+          charProb,
+          weaponProb,
+          charExp: expectedValue(cPMF),
+          charExtraExp: expectedValue(extraCharPMF),
+          weaponExp: expectedValue(wPMF),
+          weaponExtraExp: expectedValue(extraWeaponPMF),
+          unachievableProb,
+          cdf
+        };
+      }
+
+      // --- UI Binding ---
+      const els = {
+        lunite: document.getElementById('lunite'),
+        astrite: document.getElementById('astrite'),
+        radiantTides: document.getElementById('radiantTides'),
+        forgingTides: document.getElementById('forgingTides'),
+        ownedCoral: document.getElementById('ownedCoral'),
+        enableCoralPayback: document.getElementById('enableCoralPayback'),
+        coralPreset: document.getElementById('coralPreset'),
+        coralPerPull: document.getElementById('coralPerPull'),
+        paybackPresetBox: document.getElementById('paybackPresetBox'),
+        useCoralForTides: document.getElementById('useCoralForTides'),
+        futureAstrite: document.getElementById('futureAstrite'),
+        futureRadiant: document.getElementById('futureRadiant'),
+        futureForging: document.getElementById('futureForging'),
+        charPity: document.getElementById('charPity'),
+        weaponPity: document.getElementById('weaponPity'),
+        targetChar: document.getElementById('targetChar'),
+        targetWeapon: document.getElementById('targetWeapon'),
+        btnHalfPity: document.getElementById('btnHalfPity'),
+        btnGuaranteed: document.getElementById('btnGuaranteed'),
+        resetBtn: document.getElementById('resetBtn'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon'),
+        themeLabel: document.getElementById('themeLabel'),
+        statCurShared: document.getElementById('statCurShared'),
+        statFutShared: document.getElementById('statFutShared'),
+        statCoral: document.getElementById('statCoral'),
+        coralWarning: document.getElementById('coralWarning'),
+        curStatusBadge: document.getElementById('curStatusBadge'),
+        curProbBig: document.getElementById('curProbBig'),
+        curPullSummary: document.getElementById('curPullSummary'),
+        effectiveCharText: document.getElementById('effectiveCharText'),
+        gainBadge: document.getElementById('gainBadge'),
+        futProbBig: document.getElementById('futProbBig'),
+        futPullSummary: document.getElementById('futPullSummary'),
+        coralExchangeSummary: document.getElementById('coralExchangeSummary'),
+        charProbText: document.getElementById('charProbText'),
+        charTargetLabel: document.getElementById('charTargetLabel'),
+        charBar: document.getElementById('charBar'),
+        charExpText: document.getElementById('charExpText'),
+        charExtraExpText: document.getElementById('charExtraExpText'),
+        weaponProbText: document.getElementById('weaponProbText'),
+        weaponTargetLabel: document.getElementById('weaponTargetLabel'),
+        weaponBar: document.getElementById('weaponBar'),
+        weaponExpText: document.getElementById('weaponExpText'),
+        weaponExtraExpText: document.getElementById('weaponExtraExpText'),
+        cdfChart: document.getElementById('cdfChart'),
+        chartBox: document.getElementById('chartBox'),
+        chartTooltip: document.getElementById('chartTooltip'),
+        milestoneBody: document.getElementById('milestoneBody')
+      };
+      const exchangeButtons = Array.from(document.querySelectorAll('[data-exchange]'));
+
+      let state = Object.assign({}, DEFAULTS);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = Object.assign({}, DEFAULTS, JSON.parse(raw));
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function clampInt(val, min, max) {
+        const n = Math.floor(Number(val) || 0);
+        if (n < min) return min;
+        if (max !== undefined && n > max) return max;
+        return n;
+      }
+
+      function clampFloat(val, min, max) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < min) return min;
+        if (max !== undefined && n > max) return max;
+        return n;
+      }
+
+      function syncInputsFromState() {
+        els.lunite.value = state.lunite;
+        els.astrite.value = state.astrite;
+        els.radiantTides.value = state.radiantTides;
+        els.forgingTides.value = state.forgingTides;
+        els.ownedCoral.value = state.ownedCoral;
+        els.enableCoralPayback.checked = state.enableCoralPayback;
+        els.coralPreset.value = state.coralPreset;
+        els.coralPerPull.value = state.coralPerPull;
+        els.paybackPresetBox.style.opacity = state.enableCoralPayback ? '1' : '0.5';
+        els.useCoralForTides.checked = state.useCoralForTides;
+        els.futureAstrite.value = state.futureAstrite;
+        els.futureRadiant.value = state.futureRadiant;
+        els.futureForging.value = state.futureForging;
+        els.charPity.value = state.charPity;
+        els.weaponPity.value = state.weaponPity;
+        els.targetChar.value = String(state.targetChar);
+        els.targetWeapon.value = String(state.targetWeapon);
+        els.btnHalfPity.classList.toggle('active', !state.isGuaranteed);
+        els.btnGuaranteed.classList.toggle('active', state.isGuaranteed);
+        exchangeButtons.forEach((btn) => {
+          btn.classList.toggle('active', Number(btn.dataset.exchange) === state.exchangeCopies);
+        });
+      }
+
+      function readInputsToState() {
+        state.lunite = clampInt(els.lunite.value, 0);
+        state.astrite = clampInt(els.astrite.value, 0);
+        state.radiantTides = clampInt(els.radiantTides.value, 0);
+        state.forgingTides = clampInt(els.forgingTides.value, 0);
+        state.ownedCoral = clampInt(els.ownedCoral.value, 0);
+        state.enableCoralPayback = els.enableCoralPayback.checked;
+        state.coralPreset = els.coralPreset.value;
+        state.coralPerPull = clampFloat(els.coralPerPull.value, 0, 5);
+        state.useCoralForTides = els.useCoralForTides.checked;
+        state.futureAstrite = clampInt(els.futureAstrite.value, 0);
+        state.futureRadiant = clampInt(els.futureRadiant.value, 0);
+        state.futureForging = clampInt(els.futureForging.value, 0);
+        state.charPity = clampInt(els.charPity.value, 0, 79);
+        state.weaponPity = clampInt(els.weaponPity.value, 0, 79);
+        state.targetChar = clampInt(els.targetChar.value, 0, 7);
+        state.targetWeapon = clampInt(els.targetWeapon.value, 0, 5);
+      }
+
+      function formatPct(p) {
+        return (p * 100).toFixed(2) + '%';
+      }
+
+      function getStatusInfo(p) {
+        const pct = p * 100;
+        if (pct >= 85) return { text: '안정권', cls: 'status-safe' };
+        if (pct >= 65) return { text: '유력', cls: 'status-likely' };
+        if (pct >= 40) return { text: '반반 / 도전', cls: 'status-even' };
+        if (pct >= 15) return { text: '운 필요', cls: 'status-lucky' };
+        return { text: '재화 부족', cls: 'status-low' };
+      }
+
+      const CHAR_LABELS = ['안 뽑음', '명함 (1명)', '1돌 (2명)', '2돌 (3명)', '3돌 (4명)', '4돌 (5명)', '5돌 (6명)', '풀돌 (7명)'];
+      const WEAPON_LABELS = ['안 뽑음', '명함 (1개)', '2공진 (2개)', '3공진 (3개)', '4공진 (4개)', '풀공진 (5개)'];
+
+      function renderChart(curRes, futRes) {
+        const svg = els.cdfChart;
+        const W = 680;
+        const H = 240;
+        const pad = { top: 18, right: 20, bottom: 34, left: 46 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxPulls = Math.max(10, futRes.cdf.length - 1, futRes.sharedPulls + 10);
+        const xScale = (x) => pad.left + (x / maxPulls) * plotW;
+        const yScale = (y) => pad.top + (1 - y) * plotH;
+
+        let pathD = '';
+        let areaD = `M ${xScale(0).toFixed(2)} ${yScale(0).toFixed(2)}`;
+        const step = Math.max(1, Math.floor(maxPulls / 180));
+
+        for (let x = 0; x <= maxPulls; x += step) {
+          const idx = Math.min(x, futRes.cdf.length - 1);
+          const y = futRes.cdf[idx];
+          const px = xScale(x).toFixed(2);
+          const py = yScale(y).toFixed(2);
+          pathD += (x === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+          areaD += ` L ${px} ${py}`;
+        }
+        if (maxPulls % step !== 0) {
+          const idx = Math.min(maxPulls, futRes.cdf.length - 1);
+          const px = xScale(maxPulls).toFixed(2);
+          const py = yScale(futRes.cdf[idx]).toFixed(2);
+          pathD += ` L ${px} ${py}`;
+          areaD += ` L ${px} ${py}`;
+        }
+        areaD += ` L ${xScale(maxPulls).toFixed(2)} ${yScale(0).toFixed(2)} Z`;
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1.0].map((v) => {
+          const y = yScale(v).toFixed(2);
+          return `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" />
+                  <text x="${pad.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="11">${Math.round(v * 100)}%</text>`;
+        }).join('');
+
+        const xTicks = Array.from({ length: 6 }, (_, i) => {
+          const v = Math.round((maxPulls / 5) * i);
+          const x = xScale(v).toFixed(2);
+          return `<text x="${x}" y="${H - 10}" text-anchor="middle" fill="var(--chart-axis)" font-size="11">${v}뽑</text>`;
+        }).join('');
+
+        const curX = xScale(curRes.sharedPulls).toFixed(2);
+        const curY = yScale(curRes.cdf[Math.min(curRes.sharedPulls, curRes.cdf.length - 1)]).toFixed(2);
+        const futX = xScale(futRes.sharedPulls).toFixed(2);
+        const futY = yScale(futRes.totalProb).toFixed(2);
+
+        svg.innerHTML = `
+          ${gridLines}
+          ${xTicks}
+          <path d="${areaD}" fill="var(--chart-area)" />
+          <path d="${pathD}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" stroke-linejoin="round" />
+          <line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${H - pad.bottom}" stroke="var(--chart-marker)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <circle cx="${curX}" cy="${curY}" r="4.5" fill="var(--chart-marker)" stroke="var(--bg-card)" stroke-width="2" />
+          <line x1="${futX}" y1="${pad.top}" x2="${futX}" y2="${H - pad.bottom}" stroke="var(--chart-future)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <circle cx="${futX}" cy="${futY}" r="5" fill="var(--chart-future)" stroke="var(--bg-card)" stroke-width="2" />
+          <line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+          <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="var(--cyan)" stroke="var(--bg-card)" stroke-width="2" opacity="0" />
+          <rect id="hoverZone" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        `;
+
+        const hoverZone = svg.querySelector('#hoverZone');
+        const hoverLine = svg.querySelector('#hoverLine');
+        const hoverDot = svg.querySelector('#hoverDot');
+
+        hoverZone.addEventListener('mousemove', (e) => {
+          const rect = svg.getBoundingClientRect();
+          const scaleX = W / rect.width;
+          const svgX = (e.clientX - rect.left) * scaleX;
+          const ratio = Math.max(0, Math.min(1, (svgX - pad.left) / plotW));
+          const pulls = Math.round(ratio * maxPulls);
+          const idx = Math.min(pulls, futRes.cdf.length - 1);
+          const prob = futRes.cdf[idx];
+
+          const hx = xScale(pulls);
+          const hy = yScale(prob);
+          hoverLine.setAttribute('x1', hx);
+          hoverLine.setAttribute('x2', hx);
+          hoverLine.setAttribute('opacity', '1');
+          hoverDot.setAttribute('cx', hx);
+          hoverDot.setAttribute('cy', hy);
+          hoverDot.setAttribute('opacity', '1');
+
+          const tip = els.chartTooltip;
+          tip.innerHTML = `<strong>공용 ${pulls}뽑</strong> · 달성 확률 <strong>${formatPct(prob)}</strong>`;
+          tip.style.opacity = '1';
+          const boxRect = els.chartBox.getBoundingClientRect();
+          const left = Math.min(boxRect.width - 170, Math.max(8, e.clientX - boxRect.left + 12));
+          const top = Math.max(8, e.clientY - boxRect.top - 42);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+
+        hoverZone.addEventListener('mouseleave', () => {
+          hoverLine.setAttribute('opacity', '0');
+          hoverDot.setAttribute('opacity', '0');
+          els.chartTooltip.style.opacity = '0';
+        });
+      }
+
+      function renderMilestones(futRes) {
+        const targets = [0.5, 0.75, 0.8, 0.9, 0.99, 1.0];
+        const rows = targets.map((t) => {
+          if (futRes.cdf[futRes.cdf.length - 1] < t - 1e-12) {
+            return `
+              <tr>
+                <td><strong>${Math.round(t * 100)}%</strong></td>
+                <td class="text-right">달성 불가</td>
+                <td class="text-right">-</td>
+                <td class="text-right">-</td>
+              </tr>
+            `;
+          }
+          let reqPulls = futRes.cdf.length - 1;
+          for (let i = 0; i < futRes.cdf.length; i++) {
+            if (futRes.cdf[i] >= t - 1e-12) {
+              reqPulls = i;
+              break;
+            }
+          }
+          const addPulls = Math.max(0, reqPulls - futRes.sharedPulls);
+          const addAstrite = addPulls > 0 ? Math.max(0, addPulls * 160 - futRes.remainderAstrite) : 0;
+          const achieved = addPulls === 0;
+          return `
+            <tr>
+              <td><strong>${Math.round(t * 100)}%</strong></td>
+              <td class="text-right">${reqPulls.toLocaleString()}뽑</td>
+              <td class="text-right">${achieved ? '<span style="color:var(--success);font-weight:700;">달성됨</span>' : '+' + addPulls.toLocaleString() + '뽑'}</td>
+              <td class="text-right">${achieved ? '0' : addAstrite.toLocaleString()}</td>
+            </tr>
+          `;
+        }).join('');
+        els.milestoneBody.innerHTML = rows;
+      }
+
+      function render() {
+        const curRes = computeScenario({
+          lunite: state.lunite,
+          astrite: state.astrite,
+          radiantTides: state.radiantTides,
+          forgingTides: state.forgingTides,
+          ownedCoral: state.ownedCoral,
+          exchangeCopies: state.exchangeCopies,
+          enableCoralPayback: state.enableCoralPayback,
+          coralPerPull: state.coralPerPull,
+          useCoralForTides: state.useCoralForTides,
+          charPity: state.charPity,
+          isGuaranteed: state.isGuaranteed,
+          weaponPity: state.weaponPity,
+          targetChar: state.targetChar,
+          targetWeapon: state.targetWeapon
+        });
+
+        const futRes = computeScenario({
+          lunite: state.lunite,
+          astrite: state.astrite + state.futureAstrite,
+          radiantTides: state.radiantTides + state.futureRadiant,
+          forgingTides: state.forgingTides + state.futureForging,
+          ownedCoral: state.ownedCoral,
+          exchangeCopies: state.exchangeCopies,
+          enableCoralPayback: state.enableCoralPayback,
+          coralPerPull: state.coralPerPull,
+          useCoralForTides: state.useCoralForTides,
+          charPity: state.charPity,
+          isGuaranteed: state.isGuaranteed,
+          weaponPity: state.weaponPity,
+          targetChar: state.targetChar,
+          targetWeapon: state.targetWeapon
+        });
+
+        els.statCurShared.textContent = `${curRes.sharedPulls.toLocaleString()}회`;
+        els.statFutShared.textContent = `${futRes.sharedPulls.toLocaleString()}회`;
+        els.statCoral.textContent = `${state.ownedCoral.toLocaleString()}개`;
+
+        const warnings = [];
+        if (futRes.unachievableProb > 1e-9) {
+          warnings.push(`산호 돌파 교환(${state.exchangeCopies * 360}개)에 필요한 여파의 산호가 부족합니다. 산호 페이백을 켜거나 보유 산호를 확인해 주세요.`);
+        }
+        if (state.exchangeCopies > state.targetChar) {
+          warnings.push(`산호 돌파 교환 수(${state.exchangeCopies}회)가 목표 캐릭터 수(${state.targetChar}명)보다 큽니다.`);
+        }
+        if (warnings.length > 0) {
+          els.coralWarning.textContent = warnings.join(' ');
+          els.coralWarning.classList.add('visible');
+        } else {
+          els.coralWarning.classList.remove('visible');
+        }
+
+        const curSt = getStatusInfo(curRes.totalProb);
+        els.curStatusBadge.textContent = curSt.text;
+        els.curStatusBadge.className = `status-badge ${curSt.cls}`;
+        els.curProbBig.textContent = formatPct(curRes.totalProb);
+        els.curPullSummary.textContent = `${curRes.sharedPulls.toLocaleString()}뽑 (금빛 ${state.radiantTides} / 울린 ${state.forgingTides})`;
+        els.effectiveCharText.textContent = `${futRes.effectiveCharTarget}명 (목표 ${state.targetChar}명)`;
+
+        const diffPct = (futRes.totalProb - curRes.totalProb) * 100;
+        els.gainBadge.textContent = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%p`;
+        els.futProbBig.textContent = formatPct(futRes.totalProb);
+        els.futPullSummary.textContent = `${futRes.sharedPulls.toLocaleString()}뽑 (금빛 ${state.radiantTides + state.futureRadiant} / 울린 ${state.forgingTides + state.futureForging})`;
+        els.coralExchangeSummary.textContent = `${state.exchangeCopies}회 (${state.exchangeCopies * 360}개)`;
+
+        els.charProbText.textContent = formatPct(futRes.charProb);
+        els.charTargetLabel.textContent = CHAR_LABELS[state.targetChar];
+        els.charBar.style.width = `${(futRes.charProb * 100).toFixed(2)}%`;
+        els.charExpText.textContent = `${futRes.effectiveCharTarget}명 / ${futRes.charExp.toFixed(1)}회`;
+        els.charExtraExpText.textContent = `${futRes.charExtraExp.toFixed(1)}회`;
+
+        els.weaponProbText.textContent = formatPct(futRes.weaponProb);
+        els.weaponTargetLabel.textContent = WEAPON_LABELS[state.targetWeapon];
+        els.weaponBar.style.width = `${(futRes.weaponProb * 100).toFixed(2)}%`;
+        els.weaponExpText.textContent = `${futRes.weaponExp.toFixed(1)}회`;
+        els.weaponExtraExpText.textContent = `${futRes.weaponExtraExp.toFixed(1)}회`;
+
+        renderChart(curRes, futRes);
+        renderMilestones(futRes);
+      }
+
+      function updateThemeButton() {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        els.themeIcon.textContent = isLight ? '🌙' : '☀️';
+        els.themeLabel.textContent = isLight ? '다크 모드' : '라이트 모드';
+      }
+
+      els.themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+        updateThemeButton();
+      });
+
+      els.coralPreset.addEventListener('change', () => {
+        const v = els.coralPreset.value;
+        state.coralPreset = v;
+        if (v !== 'custom') {
+          state.coralPerPull = Number(v);
+          els.coralPerPull.value = v;
+        }
+        saveState();
+        render();
+      });
+
+      els.coralPerPull.addEventListener('input', () => {
+        state.coralPreset = 'custom';
+        els.coralPreset.value = 'custom';
+        readInputsToState();
+        saveState();
+        render();
+      });
+
+      exchangeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.exchangeCopies = Number(btn.dataset.exchange);
+          syncInputsFromState();
+          saveState();
+          render();
+        });
+      });
+
+      [
+        'lunite', 'astrite', 'radiantTides', 'forgingTides', 'ownedCoral',
+        'enableCoralPayback', 'useCoralForTides', 'futureAstrite', 'futureRadiant',
+        'futureForging', 'charPity', 'weaponPity', 'targetChar', 'targetWeapon'
+      ].forEach((id) => {
+        const ev = els[id].type === 'checkbox' || els[id].tagName === 'SELECT' ? 'change' : 'input';
+        els[id].addEventListener(ev, () => {
+          readInputsToState();
+          if (id === 'enableCoralPayback') {
+            els.paybackPresetBox.style.opacity = state.enableCoralPayback ? '1' : '0.5';
+          }
+          saveState();
+          render();
+        });
+        if (ev === 'input') {
+          els[id].addEventListener('change', () => {
+            readInputsToState();
+            syncInputsFromState();
+            saveState();
+            render();
+          });
+        }
+      });
+
+      els.btnHalfPity.addEventListener('click', () => {
+        state.isGuaranteed = false;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      els.btnGuaranteed.addEventListener('click', () => {
+        state.isGuaranteed = true;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        state = Object.assign({}, DEFAULTS);
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      loadState();
+      syncInputsFromState();
+      updateThemeButton();
+      render();
+    })();
+  </script>
+</body>
+</html>
