@@ -878,14 +878,14 @@
                 <label class="compact-field">
                   <span class="compact-label">목표</span>
                   <select id="targetChar" class="box-select" aria-label="목표 캐릭터">
-                    <option value="0">0</option>
-                    <option value="1" selected>명함</option>
-                    <option value="2">1돌</option>
-                    <option value="3">2돌</option>
-                    <option value="4">3돌</option>
-                    <option value="5">4돌</option>
-                    <option value="6">5돌</option>
-                    <option value="7">풀돌</option>
+                    <option value="0">0개</option>
+                    <option value="1" selected>1개</option>
+                    <option value="2">2개</option>
+                    <option value="3">3개</option>
+                    <option value="4">4개</option>
+                    <option value="5">5개</option>
+                    <option value="6">6개</option>
+                    <option value="7">7개</option>
                   </select>
                 </label>
               </div>
@@ -910,12 +910,12 @@
                 <label class="compact-field">
                   <span class="compact-label">목표</span>
                   <select id="targetWeapon" class="box-select" aria-label="목표 무기">
-                    <option value="0">0</option>
-                    <option value="1" selected>명함</option>
-                    <option value="2">2공진</option>
-                    <option value="3">3공진</option>
-                    <option value="4">4공진</option>
-                    <option value="5">풀공진</option>
+                    <option value="0">0개</option>
+                    <option value="1" selected>1개</option>
+                    <option value="2">2개</option>
+                    <option value="3">3개</option>
+                    <option value="4">4개</option>
+                    <option value="5">5개</option>
                   </select>
                 </label>
               </div>
@@ -940,7 +940,7 @@
           <div class="hero-meta">
             <div class="hero-top-row">
               <span id="statusBadge" class="status-badge status-even">-</span>
-              <span id="targetSummary" class="target-pill">캐릭터 명함 · 무기 명함</span>
+              <span id="targetSummary" class="target-pill">캐릭터 1개 · 무기 1개</span>
             </div>
             <div class="hero-chips">
               <span class="res-chip" title="공용 뽑기 (잔여 별의 소리)">
@@ -967,7 +967,7 @@
                 <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
                 캐릭터
               </h2>
-              <span id="charTargetLabel" class="sub-tag">명함</span>
+              <span id="charTargetLabel" class="sub-tag">1개</span>
             </div>
             <div class="sub-metric">
               <span id="charProbText" class="big-num gold-text">0.0%</span>
@@ -987,7 +987,7 @@
                 <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
                 무기
               </h2>
-              <span id="weaponTargetLabel" class="sub-tag">명함</span>
+              <span id="weaponTargetLabel" class="sub-tag">1개</span>
             </div>
             <div class="sub-metric">
               <span id="weaponProbText" class="big-num cyan-text">0.0%</span>
@@ -1283,8 +1283,9 @@
         return { text: '부족', cls: 'status-low', color: 'var(--danger)' };
       }
 
-      const CHAR_LABELS = ['-', '명함', '1돌', '2돌', '3돌', '4돌', '5돌', '풀돌'];
-      const WEAPON_LABELS = ['-', '명함', '2공진', '3공진', '4공진', '풀공진'];
+      function formatTargetCount(n) {
+        return `${n}개`;
+      }
 
       function renderChart(res) {
         const svg = els.cdfChart;
@@ -1431,8 +1432,8 @@
         els.statusBadge.className = `status-badge ${st.cls}`;
 
         const parts = [];
-        if (state.targetChar > 0) parts.push(`캐릭터 ${CHAR_LABELS[state.targetChar]}`);
-        if (state.targetWeapon > 0) parts.push(`무기 ${WEAPON_LABELS[state.targetWeapon]}`);
+        if (state.targetChar > 0) parts.push(`캐릭터 ${formatTargetCount(state.targetChar)}`);
+        if (state.targetWeapon > 0) parts.push(`무기 ${formatTargetCount(state.targetWeapon)}`);
         els.targetSummary.textContent = parts.length ? parts.join(' · ') : '목표 없음';
 
         els.chipShared.textContent = `${res.sharedPulls.toLocaleString()}뽑`;
@@ -1441,13 +1442,13 @@
         els.chipForging.textContent = state.forgingTides.toLocaleString();
 
         els.charProbText.textContent = formatPct(res.charProb);
-        els.charTargetLabel.textContent = CHAR_LABELS[state.targetChar];
+        els.charTargetLabel.textContent = formatTargetCount(state.targetChar);
         els.charBar.style.width = `${(res.charProb * 100).toFixed(2)}%`;
         els.charExpText.textContent = `${res.charExp.toFixed(1)}뽑`;
         els.charExtraExpText.textContent = `${res.charExtraExp.toFixed(1)}뽑`;
 
         els.weaponProbText.textContent = formatPct(res.weaponProb);
-        els.weaponTargetLabel.textContent = WEAPON_LABELS[state.targetWeapon];
+        els.weaponTargetLabel.textContent = formatTargetCount(state.targetWeapon);
         els.weaponBar.style.width = `${(res.weaponProb * 100).toFixed(2)}%`;
         els.weaponExpText.textContent = `${res.weaponExp.toFixed(1)}뽑`;
         els.weaponExtraExpText.textContent = `${res.weaponExtraExp.toFixed(1)}뽑`;
