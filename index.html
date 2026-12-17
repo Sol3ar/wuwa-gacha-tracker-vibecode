@@ -23,44 +23,50 @@
     :root,
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-canvas: #0b0f17;
-      --bg-card: #121826;
-      --bg-elevated: #182032;
-      --bg-input: #0e1422;
-      --bg-hover: #212b42;
-      --icon-well: rgba(255, 255, 255, 0.05);
-      --icon-well-border: rgba(255, 255, 255, 0.09);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --gold: #e6b85c;
-      --gold-soft: rgba(230, 184, 92, 0.14);
-      --gold-border: rgba(230, 184, 92, 0.34);
-      --cyan: #4fd1c5;
-      --cyan-soft: rgba(79, 209, 197, 0.14);
-      --cyan-border: rgba(79, 209, 197, 0.34);
-      --success: #34d399;
-      --success-soft: rgba(52, 211, 153, 0.15);
-      --warn: #fbbf24;
-      --warn-soft: rgba(251, 191, 36, 0.15);
+      --bg-canvas: #000000;
+      --bg-topbar: #000000;
+      --bg-card: #090909;
+      --bg-elevated: #111111;
+      --bg-input: #000000;
+      --bg-hover: #1a1a1a;
+      --icon-well: rgba(255, 255, 255, 0.06);
+      --icon-well-border: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #ffffff;
+      --text-secondary: #b3b3b3;
+      --text-muted: #737373;
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.14);
+      --gold-border: rgba(250, 204, 21, 0.45);
+      --cyan: #ffffff;
+      --cyan-soft: rgba(255, 255, 255, 0.11);
+      --cyan-border: rgba(255, 255, 255, 0.34);
+      --seg-active-bg: #facc15;
+      --seg-active-text: #000000;
+      --success: #facc15;
+      --success-soft: rgba(250, 204, 21, 0.18);
+      --warn: #fde047;
+      --warn-soft: rgba(253, 224, 71, 0.13);
       --danger: #f87171;
-      --danger-soft: rgba(248, 113, 113, 0.15);
-      --chart-grid: rgba(148, 163, 184, 0.13);
-      --chart-axis: #94a3b8;
-      --chart-area: rgba(79, 209, 197, 0.15);
-      --chart-line: #4fd1c5;
-      --chart-marker: #e6b85c;
-      --tooltip-bg: #0f172a;
-      --tooltip-border: rgba(255, 255, 255, 0.18);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
-      --icon-shadow: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --chart-grid: rgba(255, 255, 255, 0.10);
+      --chart-axis: #8c8c8c;
+      --chart-area: rgba(250, 204, 21, 0.14);
+      --chart-line: #facc15;
+      --chart-marker: #ffffff;
+      --tooltip-bg: #000000;
+      --tooltip-border: rgba(250, 204, 21, 0.45);
+      --shadow: none;
+      --hero-bg: linear-gradient(135deg, #0c0c0c 0%, #000000 100%);
+      --hero-border: rgba(250, 204, 21, 0.28);
+      --icon-shadow: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
     }
 
     [data-theme="light"] {
       color-scheme: light;
       --bg-canvas: #f3f6fb;
+      --bg-topbar: #ffffff;
       --bg-card: #ffffff;
       --bg-elevated: #f5f7fc;
       --bg-input: #f8fafd;
@@ -78,6 +84,8 @@
       --cyan: #0d9488;
       --cyan-soft: rgba(13, 148, 136, 0.11);
       --cyan-border: rgba(13, 148, 136, 0.34);
+      --seg-active-bg: var(--gold-soft);
+      --seg-active-text: var(--gold);
       --success: #059669;
       --success-soft: rgba(5, 150, 105, 0.12);
       --warn: #d97706;
@@ -92,6 +100,8 @@
       --tooltip-bg: #ffffff;
       --tooltip-border: #cbd5e1;
       --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --hero-bg: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+      --hero-border: var(--border);
       --icon-shadow: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.24));
     }
 
@@ -108,7 +118,7 @@
     }
 
     a {
-      color: var(--cyan);
+      color: var(--gold);
       text-decoration: none;
     }
     a:hover { text-decoration: underline; }
@@ -118,7 +128,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--bg-card);
+      background: var(--bg-topbar);
       border-bottom: 1px solid var(--border);
     }
 
@@ -258,8 +268,8 @@
     }
 
     .currency-tile:focus-within {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px var(--cyan-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
     }
 
     .currency-icon-wrap {
@@ -448,8 +458,8 @@
 
     input[type="number"].box-input:focus,
     select.box-select:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px var(--cyan-soft);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
     }
 
     .segmented {
@@ -476,8 +486,8 @@
     }
 
     .segmented button.active {
-      background: var(--gold-soft);
-      color: var(--gold);
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
       box-shadow: inset 0 0 0 1px var(--gold-border);
     }
 
@@ -499,7 +509,8 @@
       grid-template-columns: 124px minmax(0, 1fr);
       gap: 18px;
       align-items: center;
-      background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+      background: var(--hero-bg);
+      border-color: var(--hero-border);
     }
 
     @media (max-width: 520px) {
@@ -1343,7 +1354,7 @@
           <line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${H - pad.bottom}" stroke="var(--chart-marker)" stroke-width="1.5" stroke-dasharray="5 4" />
           <circle cx="${curX}" cy="${curY}" r="5" fill="var(--chart-marker)" stroke="var(--bg-card)" stroke-width="2" />
           <line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
-          <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="var(--cyan)" stroke="var(--bg-card)" stroke-width="2" opacity="0" />
+          <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="var(--chart-marker)" stroke="var(--bg-card)" stroke-width="2" opacity="0" />
           <rect id="hoverZone" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
         `;
 
