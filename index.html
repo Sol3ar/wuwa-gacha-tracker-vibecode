@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>명조 튜닝 확률 계산기 — 초안 선택</title>
+  <title>명조 튜닝 계산기</title>
+  <link rel="icon" type="image/webp" href="assets/astrite.webp" />
+  <link rel="apple-touch-icon" href="assets/astrite.webp" />
   <script>
     (function () {
       try {
@@ -23,46 +25,74 @@
       color-scheme: dark;
       --bg-canvas: #0b0f17;
       --bg-card: #121826;
-      --bg-elevated: #1a2234;
+      --bg-elevated: #182032;
+      --bg-input: #0e1422;
       --bg-hover: #212b42;
-      --border: rgba(255, 255, 255, 0.09);
+      --icon-well: rgba(255, 255, 255, 0.05);
+      --icon-well-border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --gold: #e6b85c;
       --gold-soft: rgba(230, 184, 92, 0.14);
-      --gold-border: rgba(230, 184, 92, 0.35);
+      --gold-border: rgba(230, 184, 92, 0.34);
       --cyan: #4fd1c5;
       --cyan-soft: rgba(79, 209, 197, 0.14);
-      --cyan-border: rgba(79, 209, 197, 0.35);
-      --purple: #a78bfa;
-      --purple-soft: rgba(167, 139, 250, 0.14);
-      --purple-border: rgba(167, 139, 250, 0.35);
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --cyan-border: rgba(79, 209, 197, 0.34);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --chart-grid: rgba(148, 163, 184, 0.13);
+      --chart-axis: #94a3b8;
+      --chart-area: rgba(79, 209, 197, 0.15);
+      --chart-line: #4fd1c5;
+      --chart-marker: #e6b85c;
+      --tooltip-bg: #0f172a;
+      --tooltip-border: rgba(255, 255, 255, 0.18);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      --icon-shadow: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
     }
 
     [data-theme="light"] {
       color-scheme: light;
-      --bg-canvas: #f4f6fb;
+      --bg-canvas: #f3f6fb;
       --bg-card: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-hover: #eef2f7;
-      --border: #dce3ef;
-      --border-strong: #cbd5e1;
+      --bg-elevated: #f5f7fc;
+      --bg-input: #f8fafd;
+      --bg-hover: #eaeff7;
+      --icon-well: rgba(15, 23, 42, 0.06);
+      --icon-well-border: rgba(15, 23, 42, 0.1);
+      --border: #dde4f0;
+      --border-strong: #c8d3e4;
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
       --gold: #b47b16;
       --gold-soft: rgba(180, 123, 22, 0.11);
-      --gold-border: rgba(180, 123, 22, 0.35);
+      --gold-border: rgba(180, 123, 22, 0.34);
       --cyan: #0d9488;
       --cyan-soft: rgba(13, 148, 136, 0.11);
-      --cyan-border: rgba(13, 148, 136, 0.35);
-      --purple: #6d28d9;
-      --purple-soft: rgba(109, 40, 217, 0.1);
-      --purple-border: rgba(109, 40, 217, 0.32);
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --cyan-border: rgba(13, 148, 136, 0.34);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --chart-grid: rgba(71, 85, 105, 0.13);
+      --chart-axis: #475569;
+      --chart-area: rgba(13, 148, 136, 0.13);
+      --chart-line: #0d9488;
+      --chart-marker: #b47b16;
+      --tooltip-bg: #ffffff;
+      --tooltip-border: #cbd5e1;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --icon-shadow: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.24));
     }
 
     * { box-sizing: border-box; }
@@ -73,19 +103,29 @@
       background: var(--bg-canvas);
       color: var(--text-primary);
       font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* Topbar */
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1020px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -95,178 +135,634 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--gold-soft), var(--cyan-soft));
-      border: 1px solid var(--gold-border);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: var(--gold);
-      font-size: 15px;
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      filter: var(--icon-shadow);
     }
 
     .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .btn-theme {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .btn-theme:hover {
-      background: var(--bg-hover);
-      border-color: var(--border-strong);
-    }
-
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 36px 20px 56px;
-    }
-
-    .hero {
-      margin-bottom: 28px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
+      font-size: 15px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .hero p {
-      margin: 0;
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
       color: var(--text-secondary);
-      font-size: 15px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .grid {
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 18px 40px;
+    }
+
+    .layout {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
     }
 
-    @media (max-width: 760px) {
-      .grid {
+    @media (max-width: 920px) {
+      .layout {
         grid-template-columns: 1fr;
       }
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 16px;
       box-shadow: var(--shadow);
+    }
+
+    .card-head {
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      gap: 18px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .badge {
-      display: inline-flex;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      width: fit-content;
-    }
-
-    .badge-v1 {
-      background: var(--cyan-soft);
-      color: var(--cyan);
-      border: 1px solid var(--cyan-border);
-    }
-
-    .badge-v2 {
-      background: var(--purple-soft);
-      color: var(--purple);
-      border: 1px solid var(--purple-border);
-    }
-
-    .card h2 {
-      margin: 10px 0 6px;
-      font-size: 20px;
-      font-weight: 800;
-    }
-
-    .card p {
-      margin: 0 0 14px;
-      color: var(--text-secondary);
-      font-size: 14px;
-    }
-
-    .card ul {
+    .card-title {
       margin: 0;
-      padding-left: 18px;
-      color: var(--text-secondary);
       font-size: 13.5px;
-      display: flex;
-      flex-direction: column;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
     }
 
-    .cta {
+    /* Currency Grid */
+    .currency-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .currency-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .currency-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .currency-tile:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-soft);
+    }
+
+    .currency-icon-wrap {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--icon-well);
+      border: 1px solid var(--icon-well-border);
+      display: grid;
+      place-items: center;
+    }
+
+    .currency-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      filter: var(--icon-shadow);
+    }
+
+    .currency-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .currency-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .currency-input {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .currency-input::-webkit-outer-spin-button,
+    .currency-input::-webkit-inner-spin-button,
+    input[type="number"].box-input::-webkit-outer-spin-button,
+    input[type="number"].box-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .mini-stat-left {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 14px;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .mini-icon {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+      flex: 0 0 17px;
+      filter: var(--icon-shadow);
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mini-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .gold-text { color: var(--gold); }
+    .cyan-text { color: var(--cyan); }
+
+    /* Banner Controls (Pity + Target merged) */
+    .banner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .banner-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
       font-weight: 700;
-      text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .cta:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
+    .banner-controls {
+      display: grid;
+      grid-template-columns: 78px 1fr 100px;
+      gap: 8px;
+      align-items: center;
     }
 
-    .cta-v1 {
+    @media (max-width: 400px) {
+      .banner-controls {
+        grid-template-columns: 70px 1fr 90px;
+        gap: 6px;
+      }
+    }
+
+    .compact-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .compact-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="number"].box-input,
+    select.box-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"].box-input:focus,
+    select.box-select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-soft);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 36px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 6px;
+      padding: 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px var(--gold-border);
+    }
+
+    .pill-fixed {
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
       background: var(--cyan-soft);
       color: var(--cyan);
       border: 1px solid var(--cyan-border);
     }
 
-    .cta-v2 {
-      background: var(--purple-soft);
-      color: var(--purple);
-      border: 1px solid var(--purple-border);
+    /* Hero Card */
+    .hero-card {
+      display: grid;
+      grid-template-columns: 124px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
     }
 
-    .footer-note {
-      margin-top: 24px;
+    @media (max-width: 520px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 120px;
+      height: 120px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      .hero-top-row,
+      .hero-chips {
+        justify-content: center;
+      }
+    }
+
+    .status-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-safe { background: var(--success-soft); color: var(--success); }
+    .status-likely { background: var(--cyan-soft); color: var(--cyan); }
+    .status-even { background: var(--warn-soft); color: var(--warn); }
+    .status-lucky { background: var(--gold-soft); color: var(--gold); }
+    .status-low { background: var(--danger-soft); color: var(--danger); }
+
+    .target-pill {
       font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hero-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .res-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .res-chip small {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Breakdown Grid */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sub-metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .big-num {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .sub-tag {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
     }
 
-    .footer-note a {
-      color: var(--cyan);
-      text-decoration: none;
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
     }
 
-    .footer-note a:hover {
-      text-decoration: underline;
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-line strong {
+      color: var(--text-primary);
+    }
+
+    /* Chart */
+    .chart-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--tooltip-border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* Milestone Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .text-right { text-align: right; }
+
+    .th-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .cell-astrite {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .done-mark {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    /* Minimal Reference */
+    details.ref-details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    details.ref-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .ref-body {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
   </style>
 </head>
@@ -274,73 +770,700 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo">鳴</div>
-        <div class="brand-title">명조 튜닝 확률 계산기</div>
+        <img class="brand-icon" src="assets/astrite.webp" width="28" height="28" alt="" decoding="async" />
+        <div class="brand-title">명조 튜닝 계산기</div>
       </div>
-      <button id="themeToggle" class="btn-theme" type="button" aria-label="테마 전환">
-        <span id="themeIcon" aria-hidden="true">☀️</span>
-        <span id="themeLabel">라이트 모드</span>
-      </button>
+      <div class="topbar-actions">
+        <button id="resetBtn" class="icon-btn" type="button" title="입력값 초기화" aria-label="입력값 초기화">↺</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="테마 전환" aria-label="테마 전환">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h1>개인용 명조 튜닝 확률 계산기 초안</h1>
-      <p>소프트 천장(66~70 +4%, 71~75 +8%, 76~79 +9%, 80 확정) 기반의 정확한 DP 확률 계산기입니다. 원하는 버전을 선택해 바로 열어보세요.</p>
-    </section>
+    <div class="layout">
+      <!-- Left: Inputs -->
+      <section class="stack-col" aria-label="입력">
+        <div class="card">
+          <div class="currency-grid">
+            <label class="currency-tile" title="달빛 (별의 소리 1:1 환산)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/lunite.webp" width="30" height="30" alt="달빛" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">달빛</span>
+                <input id="lunite" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="0" />
+              </span>
+            </label>
 
-    <section class="grid">
-      <article class="card">
-        <div>
-          <span class="badge badge-v1">v1 기본 초안</span>
-          <h2>핵심 재화 · 목표 달성 확률</h2>
-          <p>복잡한 부가 옵션 없이, 현재 보유 중인 재화와 스택만으로 목표 달성 확률을 깔끔하게 계산합니다.</p>
-          <ul>
-            <li>달빛, 별의 소리, 금빛/울린 파도의 무늬 입력</li>
-            <li>캐릭터·무기 현재 스택 및 반천장(50/50) / 확정(100%) 선택</li>
-            <li>목표 캐릭터(0~7명) · 목표 무기(0~5개) 달성 확률 계산</li>
-            <li>누적 확률 그래프 및 목표 확률(50%~100%)별 추가 필요 별의 소리</li>
-          </ul>
+            <label class="currency-tile" title="별의 소리 (160 = 1뽑)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/astrite.webp" width="30" height="30" alt="별의 소리" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">별의 소리</span>
+                <input id="astrite" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="16000" />
+              </span>
+            </label>
+
+            <label class="currency-tile" title="금빛 파도의 무늬 (캐릭터 전용)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/radiant-tide.webp" width="30" height="30" alt="금빛 파도의 무늬" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">금빛 무늬</span>
+                <input id="radiantTides" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="10" />
+              </span>
+            </label>
+
+            <label class="currency-tile" title="울린 조수의 무늬 (무기 전용)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/forging-tide.webp" width="30" height="30" alt="울린 조수의 무늬" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">울린 무늬</span>
+                <input id="forgingTides" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="0" />
+              </span>
+            </label>
+          </div>
+
+          <div class="summary-strip">
+            <div class="mini-stat" title="달빛+별의 소리 공용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/astrite.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">공용</span>
+              </span>
+              <span id="statSharedPulls" class="mini-val cyan-text">0</span>
+            </div>
+            <div class="mini-stat" title="캐릭터 최대 가용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">캐릭</span>
+              </span>
+              <span id="statCharMax" class="mini-val gold-text">0</span>
+            </div>
+            <div class="mini-stat" title="무기 최대 가용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">무기</span>
+              </span>
+              <span id="statWeaponMax" class="mini-val cyan-text">0</span>
+            </div>
+          </div>
         </div>
-        <a class="cta cta-v1" href="v1-basic.html">v1 기본 버전 열기 →</a>
-      </article>
 
-      <article class="card">
-        <div>
-          <span class="badge badge-v2">v2 확장 초안</span>
-          <h2>여파의 산호 + 미래 예상 재화 포함</h2>
-          <p>v1의 모든 기능에 더해, 뽑기 중 돌려받는 산호 페이백, 돌파 교환, 향후 모일 재화까지 함께 시뮬레이션합니다.</p>
-          <ul>
-            <li>보유 여파의 산호 &amp; 픽업 캐릭터 돌파 교환(최대 2회, 회당 360개)</li>
-            <li>뽑기당 평균 산호 페이백(미풀돌/일반/다수 풀돌/직접 입력)</li>
-            <li>남은 산호 8개 = 1뽑 무늬 자동 환전 옵션</li>
-            <li>미래 획득 예상 재화 입력 및 현재 vs 예상 포함 비교 대시보드</li>
-          </ul>
+        <div class="card">
+          <div class="banner-list">
+            <div class="banner-row">
+              <div class="banner-top">
+                <span class="banner-name">
+                  <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                  캐릭터
+                </span>
+              </div>
+              <div class="banner-controls">
+                <label class="compact-field">
+                  <span class="compact-label">스택</span>
+                  <input id="charPity" class="box-input" type="number" inputmode="numeric" min="0" max="79" step="1" value="0" />
+                </label>
+                <div class="compact-field">
+                  <span class="compact-label">천장</span>
+                  <div class="segmented" role="group" aria-label="캐릭터 천장 상태">
+                    <button id="btnHalfPity" type="button" class="active">반천</button>
+                    <button id="btnGuaranteed" type="button">확정</button>
+                  </div>
+                </div>
+                <label class="compact-field">
+                  <span class="compact-label">목표</span>
+                  <select id="targetChar" class="box-select" aria-label="목표 캐릭터">
+                    <option value="0">0</option>
+                    <option value="1" selected>명함</option>
+                    <option value="2">1돌</option>
+                    <option value="3">2돌</option>
+                    <option value="4">3돌</option>
+                    <option value="5">4돌</option>
+                    <option value="6">5돌</option>
+                    <option value="7">풀돌</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="banner-row">
+              <div class="banner-top">
+                <span class="banner-name">
+                  <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                  무기
+                </span>
+              </div>
+              <div class="banner-controls">
+                <label class="compact-field">
+                  <span class="compact-label">스택</span>
+                  <input id="weaponPity" class="box-input" type="number" inputmode="numeric" min="0" max="79" step="1" value="0" />
+                </label>
+                <div class="compact-field">
+                  <span class="compact-label">천장</span>
+                  <div class="pill-fixed">100% 확정</div>
+                </div>
+                <label class="compact-field">
+                  <span class="compact-label">목표</span>
+                  <select id="targetWeapon" class="box-select" aria-label="목표 무기">
+                    <option value="0">0</option>
+                    <option value="1" selected>명함</option>
+                    <option value="2">2공진</option>
+                    <option value="3">3공진</option>
+                    <option value="4">4공진</option>
+                    <option value="5">풀공진</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
         </div>
-        <a class="cta cta-v2" href="v2-extended.html">v2 확장 버전 열기 →</a>
-      </article>
-    </section>
+      </section>
 
-    <p class="footer-note">
-      확률 기준 참고: <a href="https://wutheringwaves.kurogames.com/en/main/news/detail/5830" target="_blank" rel="noopener noreferrer">Wuthering Waves Official Notice #5830</a> · 다크/라이트 모드 설정 및 입력값은 브라우저에 자동 저장됩니다.
-    </p>
+      <!-- Right: Results -->
+      <section class="stack-col" aria-label="결과">
+        <div class="card hero-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" stroke-width="10"></circle>
+              <circle id="heroRing" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="heroPct" class="ring-pct">0.0%</div>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-top-row">
+              <span id="statusBadge" class="status-badge status-even">-</span>
+              <span id="targetSummary" class="target-pill">캐릭터 명함 · 무기 명함</span>
+            </div>
+            <div class="hero-chips">
+              <span class="res-chip" title="공용 뽑기 (잔여 별의 소리)">
+                <img class="mini-icon" src="assets/astrite.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipShared">0뽑</span>
+                <small id="chipRem"></small>
+              </span>
+              <span class="res-chip" title="금빛 파도의 무늬">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipRadiant">0</span>
+              </span>
+              <span class="res-chip" title="울린 조수의 무늬">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipForging">0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                캐릭터
+              </h2>
+              <span id="charTargetLabel" class="sub-tag">명함</span>
+            </div>
+            <div class="sub-metric">
+              <span id="charProbText" class="big-num gold-text">0.0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="charBar" class="progress-fill" style="width: 0%; background: var(--gold);"></div>
+            </div>
+            <div class="stat-line">
+              <span>평균 <strong id="charExpText">0.0뽑</strong></span>
+              <span>공용 <strong id="charExtraExpText">0.0뽑</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                무기
+              </h2>
+              <span id="weaponTargetLabel" class="sub-tag">명함</span>
+            </div>
+            <div class="sub-metric">
+              <span id="weaponProbText" class="big-num cyan-text">0.0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="weaponBar" class="progress-fill" style="width: 0%; background: var(--cyan);"></div>
+            </div>
+            <div class="stat-line">
+              <span>평균 <strong id="weaponExpText">0.0뽑</strong></span>
+              <span>공용 <strong id="weaponExtraExpText">0.0뽑</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">누적 확률</h2>
+          </div>
+          <div class="chart-box" id="chartBox">
+            <svg id="cdfChart" class="chart-svg" viewBox="0 0 680 220" role="img" aria-label="누적 달성 확률 그래프"></svg>
+            <div id="chartTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">목표별 필요 재화</h2>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>확률</th>
+                <th class="text-right">공용</th>
+                <th class="text-right">추가</th>
+                <th class="text-right" title="추가 필요 별의 소리">
+                  <span class="th-icon">
+                    <img class="mini-icon" src="assets/astrite.webp" width="16" height="16" alt="별의 소리" decoding="async" />
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="milestoneBody"></tbody>
+          </table>
+        </div>
+
+        <details class="ref-details">
+          <summary>확률 기준 (66~80 소프트 천장)</summary>
+          <div class="ref-body">
+            <div>1~65: 0.8% · 66~70: +4% · 71~75: +8% · 76~79: +9% · 80: 100%</div>
+            <div>캐릭터 50/50(실패 시 확정) · 무기 100% 확정 · <a href="https://wutheringwaves.kurogames.com/en/main/news/detail/5830" target="_blank" rel="noopener noreferrer">공지 #5830</a></div>
+          </div>
+        </details>
+      </section>
+    </div>
   </main>
 
   <script>
     (function () {
+      const STORAGE_KEY = 'wuwa_convene_v1';
       const THEME_KEY = 'wuwa_convene_theme';
-      const btn = document.getElementById('themeToggle');
-      const icon = document.getElementById('themeIcon');
-      const label = document.getElementById('themeLabel');
+
+      const DEFAULTS = {
+        lunite: 0,
+        astrite: 16000,
+        radiantTides: 10,
+        forgingTides: 0,
+        charPity: 0,
+        isGuaranteed: false,
+        weaponPity: 0,
+        targetChar: 1,
+        targetWeapon: 1
+      };
+
+      function getFiveStarRate(pullNumber) {
+        if (pullNumber <= 65) return 0.008;
+        if (pullNumber <= 70) return 0.008 + 0.04 * (pullNumber - 65);
+        if (pullNumber <= 75) return 0.208 + 0.08 * (pullNumber - 70);
+        if (pullNumber <= 79) return 0.608 + 0.09 * (pullNumber - 75);
+        return 1.0;
+      }
+
+      function singleFiveStarPMF(startPity) {
+        const pity = Math.max(0, Math.min(79, Math.floor(startPity)));
+        const maxSteps = 80 - pity;
+        const pmf = new Float64Array(maxSteps + 1);
+        let survival = 1.0;
+        for (let k = 1; k <= maxSteps; k++) {
+          const rate = Math.min(1.0, getFiveStarRate(pity + k));
+          pmf[k] = survival * rate;
+          survival *= (1.0 - rate);
+        }
+        return pmf;
+      }
+
+      function convolve(a, b) {
+        const res = new Float64Array(a.length + b.length - 1);
+        for (let i = 0; i < a.length; i++) {
+          const ai = a[i];
+          if (ai === 0) continue;
+          for (let j = 0; j < b.length; j++) {
+            res[i + j] += ai * b[j];
+          }
+        }
+        return res;
+      }
+
+      function weaponTargetPMF(count, startPity) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = singleFiveStarPMF(startPity);
+        const fresh = singleFiveStarPMF(0);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, fresh);
+        }
+        return pmf;
+      }
+
+      function charOneCopyPMF(startPity, isGuaranteed) {
+        const first = singleFiveStarPMF(startPity);
+        if (isGuaranteed) return first;
+        const second = convolve(first, singleFiveStarPMF(0));
+        const res = new Float64Array(second.length);
+        for (let i = 0; i < first.length; i++) res[i] += 0.5 * first[i];
+        for (let i = 0; i < second.length; i++) res[i] += 0.5 * second[i];
+        return res;
+      }
+
+      function charTargetPMF(count, startPity, isGuaranteed) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = charOneCopyPMF(startPity, isGuaranteed);
+        if (count === 1) return pmf;
+        const freshCopy = charOneCopyPMF(0, false);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, freshCopy);
+        }
+        return pmf;
+      }
+
+      function collapseByFreePulls(pmf, freePulls) {
+        const maxExtra = Math.max(0, pmf.length - 1 - freePulls);
+        const out = new Float64Array(maxExtra + 1);
+        for (let x = 0; x < pmf.length; x++) {
+          const ex = Math.max(0, x - freePulls);
+          out[ex] += pmf[x];
+        }
+        return out;
+      }
+
+      function sumUpTo(pmf, k) {
+        const limit = Math.min(k, pmf.length - 1);
+        let s = 0;
+        for (let i = 0; i <= limit; i++) s += pmf[i];
+        return Math.min(1.0, Math.max(0.0, s));
+      }
+
+      function expectedValue(pmf) {
+        let e = 0;
+        for (let i = 0; i < pmf.length; i++) e += i * pmf[i];
+        return e;
+      }
+
+      function compute(state) {
+        const totalAstriteEq = state.lunite + state.astrite;
+        const sharedPulls = Math.floor(totalAstriteEq / 160);
+        const remainderAstrite = totalAstriteEq % 160;
+
+        const cPMF = charTargetPMF(state.targetChar, state.charPity, state.isGuaranteed);
+        const wPMF = weaponTargetPMF(state.targetWeapon, state.weaponPity);
+
+        const extraCharPMF = collapseByFreePulls(cPMF, state.radiantTides);
+        const extraWeaponPMF = collapseByFreePulls(wPMF, state.forgingTides);
+        const combinedPMF = convolve(extraCharPMF, extraWeaponPMF);
+
+        const cdf = new Float64Array(combinedPMF.length);
+        let acc = 0;
+        for (let i = 0; i < combinedPMF.length; i++) {
+          acc += combinedPMF[i];
+          cdf[i] = Math.min(1.0, acc);
+        }
+
+        return {
+          sharedPulls,
+          remainderAstrite,
+          totalProb: sumUpTo(combinedPMF, sharedPulls),
+          charProb: sumUpTo(extraCharPMF, sharedPulls),
+          weaponProb: sumUpTo(extraWeaponPMF, sharedPulls),
+          charExp: expectedValue(cPMF),
+          charExtraExp: expectedValue(extraCharPMF),
+          weaponExp: expectedValue(wPMF),
+          weaponExtraExp: expectedValue(extraWeaponPMF),
+          cdf
+        };
+      }
+
+      const els = {
+        lunite: document.getElementById('lunite'),
+        astrite: document.getElementById('astrite'),
+        radiantTides: document.getElementById('radiantTides'),
+        forgingTides: document.getElementById('forgingTides'),
+        charPity: document.getElementById('charPity'),
+        weaponPity: document.getElementById('weaponPity'),
+        targetChar: document.getElementById('targetChar'),
+        targetWeapon: document.getElementById('targetWeapon'),
+        btnHalfPity: document.getElementById('btnHalfPity'),
+        btnGuaranteed: document.getElementById('btnGuaranteed'),
+        resetBtn: document.getElementById('resetBtn'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon'),
+        statSharedPulls: document.getElementById('statSharedPulls'),
+        statCharMax: document.getElementById('statCharMax'),
+        statWeaponMax: document.getElementById('statWeaponMax'),
+        heroRing: document.getElementById('heroRing'),
+        heroPct: document.getElementById('heroPct'),
+        statusBadge: document.getElementById('statusBadge'),
+        targetSummary: document.getElementById('targetSummary'),
+        chipShared: document.getElementById('chipShared'),
+        chipRem: document.getElementById('chipRem'),
+        chipRadiant: document.getElementById('chipRadiant'),
+        chipForging: document.getElementById('chipForging'),
+        charProbText: document.getElementById('charProbText'),
+        charTargetLabel: document.getElementById('charTargetLabel'),
+        charBar: document.getElementById('charBar'),
+        charExpText: document.getElementById('charExpText'),
+        charExtraExpText: document.getElementById('charExtraExpText'),
+        weaponProbText: document.getElementById('weaponProbText'),
+        weaponTargetLabel: document.getElementById('weaponTargetLabel'),
+        weaponBar: document.getElementById('weaponBar'),
+        weaponExpText: document.getElementById('weaponExpText'),
+        weaponExtraExpText: document.getElementById('weaponExtraExpText'),
+        cdfChart: document.getElementById('cdfChart'),
+        chartBox: document.getElementById('chartBox'),
+        chartTooltip: document.getElementById('chartTooltip'),
+        milestoneBody: document.getElementById('milestoneBody')
+      };
+
+      let state = Object.assign({}, DEFAULTS);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = Object.assign({}, DEFAULTS, JSON.parse(raw));
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function clampInt(val, min, max) {
+        const n = Math.floor(Number(val) || 0);
+        if (n < min) return min;
+        if (max !== undefined && n > max) return max;
+        return n;
+      }
+
+      function syncInputsFromState() {
+        els.lunite.value = state.lunite;
+        els.astrite.value = state.astrite;
+        els.radiantTides.value = state.radiantTides;
+        els.forgingTides.value = state.forgingTides;
+        els.charPity.value = state.charPity;
+        els.weaponPity.value = state.weaponPity;
+        els.targetChar.value = String(state.targetChar);
+        els.targetWeapon.value = String(state.targetWeapon);
+        els.btnHalfPity.classList.toggle('active', !state.isGuaranteed);
+        els.btnGuaranteed.classList.toggle('active', state.isGuaranteed);
+      }
+
+      function readInputsToState() {
+        state.lunite = clampInt(els.lunite.value, 0);
+        state.astrite = clampInt(els.astrite.value, 0);
+        state.radiantTides = clampInt(els.radiantTides.value, 0);
+        state.forgingTides = clampInt(els.forgingTides.value, 0);
+        state.charPity = clampInt(els.charPity.value, 0, 79);
+        state.weaponPity = clampInt(els.weaponPity.value, 0, 79);
+        state.targetChar = clampInt(els.targetChar.value, 0, 7);
+        state.targetWeapon = clampInt(els.targetWeapon.value, 0, 5);
+      }
+
+      function formatPct(p) {
+        return (p * 100).toFixed(1) + '%';
+      }
+
+      function getStatusInfo(p) {
+        const pct = p * 100;
+        if (pct >= 85) return { text: '안정', cls: 'status-safe', color: 'var(--success)' };
+        if (pct >= 65) return { text: '유력', cls: 'status-likely', color: 'var(--cyan)' };
+        if (pct >= 40) return { text: '반반', cls: 'status-even', color: 'var(--warn)' };
+        if (pct >= 15) return { text: '운 필요', cls: 'status-lucky', color: 'var(--gold)' };
+        return { text: '부족', cls: 'status-low', color: 'var(--danger)' };
+      }
+
+      const CHAR_LABELS = ['-', '명함', '1돌', '2돌', '3돌', '4돌', '5돌', '풀돌'];
+      const WEAPON_LABELS = ['-', '명함', '2공진', '3공진', '4공진', '풀공진'];
+
+      function renderChart(res) {
+        const svg = els.cdfChart;
+        const W = 680;
+        const H = 220;
+        const pad = { top: 14, right: 16, bottom: 28, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxPulls = Math.max(10, res.cdf.length - 1, res.sharedPulls + 10);
+        const xScale = (x) => pad.left + (x / maxPulls) * plotW;
+        const yScale = (y) => pad.top + (1 - y) * plotH;
+
+        let pathD = '';
+        let areaD = `M ${xScale(0).toFixed(2)} ${yScale(0).toFixed(2)}`;
+        const step = Math.max(1, Math.floor(maxPulls / 180));
+
+        for (let x = 0; x <= maxPulls; x += step) {
+          const idx = Math.min(x, res.cdf.length - 1);
+          const px = xScale(x).toFixed(2);
+          const py = yScale(res.cdf[idx]).toFixed(2);
+          pathD += (x === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+          areaD += ` L ${px} ${py}`;
+        }
+        if (maxPulls % step !== 0) {
+          const idx = Math.min(maxPulls, res.cdf.length - 1);
+          const px = xScale(maxPulls).toFixed(2);
+          const py = yScale(res.cdf[idx]).toFixed(2);
+          pathD += ` L ${px} ${py}`;
+          areaD += ` L ${px} ${py}`;
+        }
+        areaD += ` L ${xScale(maxPulls).toFixed(2)} ${yScale(0).toFixed(2)} Z`;
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1.0].map((v) => {
+          const y = yScale(v).toFixed(2);
+          return `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" />
+                  <text x="${pad.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="11">${Math.round(v * 100)}%</text>`;
+        }).join('');
+
+        const xTicksCount = 5;
+        const xTicks = Array.from({ length: xTicksCount + 1 }, (_, i) => {
+          const v = Math.round((maxPulls / xTicksCount) * i);
+          const x = xScale(v).toFixed(2);
+          return `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="var(--chart-axis)" font-size="11">${v}</text>`;
+        }).join('');
+
+        const curX = xScale(res.sharedPulls).toFixed(2);
+        const curY = yScale(res.totalProb).toFixed(2);
+
+        svg.innerHTML = `
+          ${gridLines}
+          ${xTicks}
+          <path d="${areaD}" fill="var(--chart-area)" />
+          <path d="${pathD}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" stroke-linejoin="round" />
+          <line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${H - pad.bottom}" stroke="var(--chart-marker)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <circle cx="${curX}" cy="${curY}" r="5" fill="var(--chart-marker)" stroke="var(--bg-card)" stroke-width="2" />
+          <line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+          <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="var(--cyan)" stroke="var(--bg-card)" stroke-width="2" opacity="0" />
+          <rect id="hoverZone" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        `;
+
+        const hoverZone = svg.querySelector('#hoverZone');
+        const hoverLine = svg.querySelector('#hoverLine');
+        const hoverDot = svg.querySelector('#hoverDot');
+
+        function handleMove(clientX, clientY) {
+          const rect = svg.getBoundingClientRect();
+          const scaleX = W / rect.width;
+          const svgX = (clientX - rect.left) * scaleX;
+          const ratio = Math.max(0, Math.min(1, (svgX - pad.left) / plotW));
+          const pulls = Math.round(ratio * maxPulls);
+          const idx = Math.min(pulls, res.cdf.length - 1);
+          const prob = res.cdf[idx];
+
+          const hx = xScale(pulls);
+          const hy = yScale(prob);
+          hoverLine.setAttribute('x1', hx);
+          hoverLine.setAttribute('x2', hx);
+          hoverLine.setAttribute('opacity', '1');
+          hoverDot.setAttribute('cx', hx);
+          hoverDot.setAttribute('cy', hy);
+          hoverDot.setAttribute('opacity', '1');
+
+          const tip = els.chartTooltip;
+          tip.innerHTML = `<strong>${pulls}뽑</strong> · <strong>${formatPct(prob)}</strong>`;
+          tip.style.opacity = '1';
+          const boxRect = els.chartBox.getBoundingClientRect();
+          const left = Math.min(boxRect.width - 120, Math.max(8, clientX - boxRect.left + 10));
+          const top = Math.max(6, clientY - boxRect.top - 36);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        }
+
+        hoverZone.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+        hoverZone.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        hoverZone.addEventListener('mouseleave', () => {
+          hoverLine.setAttribute('opacity', '0');
+          hoverDot.setAttribute('opacity', '0');
+          els.chartTooltip.style.opacity = '0';
+        });
+      }
+
+      function renderMilestones(res) {
+        const targets = [0.5, 0.75, 0.8, 0.9, 0.99, 1.0];
+        els.milestoneBody.innerHTML = targets.map((t) => {
+          let reqPulls = res.cdf.length - 1;
+          for (let i = 0; i < res.cdf.length; i++) {
+            if (res.cdf[i] >= t - 1e-12) {
+              reqPulls = i;
+              break;
+            }
+          }
+          const addPulls = Math.max(0, reqPulls - res.sharedPulls);
+          const addAstrite = addPulls > 0 ? Math.max(0, addPulls * 160 - res.remainderAstrite) : 0;
+          const done = addPulls === 0;
+          return `
+            <tr>
+              <td><strong>${Math.round(t * 100)}%</strong></td>
+              <td class="text-right">${reqPulls.toLocaleString()}뽑</td>
+              <td class="text-right">${done ? '<span class="done-mark">✓</span>' : '+' + addPulls.toLocaleString()}</td>
+              <td class="text-right">${done ? '<span class="done-mark">0</span>' : addAstrite.toLocaleString()}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function render() {
+        const res = compute(state);
+
+        els.statSharedPulls.textContent = res.sharedPulls.toLocaleString();
+        els.statCharMax.textContent = (res.sharedPulls + state.radiantTides).toLocaleString();
+        els.statWeaponMax.textContent = (res.sharedPulls + state.forgingTides).toLocaleString();
+
+        const circumference = 2 * Math.PI * 52;
+        const offset = circumference * (1 - res.totalProb);
+        const st = getStatusInfo(res.totalProb);
+
+        els.heroRing.style.strokeDashoffset = offset.toFixed(2);
+        els.heroRing.style.stroke = st.color;
+        els.heroPct.textContent = formatPct(res.totalProb);
+        els.statusBadge.textContent = st.text;
+        els.statusBadge.className = `status-badge ${st.cls}`;
+
+        const parts = [];
+        if (state.targetChar > 0) parts.push(`캐릭터 ${CHAR_LABELS[state.targetChar]}`);
+        if (state.targetWeapon > 0) parts.push(`무기 ${WEAPON_LABELS[state.targetWeapon]}`);
+        els.targetSummary.textContent = parts.length ? parts.join(' · ') : '목표 없음';
+
+        els.chipShared.textContent = `${res.sharedPulls.toLocaleString()}뽑`;
+        els.chipRem.textContent = res.remainderAstrite > 0 ? `+${res.remainderAstrite}` : '';
+        els.chipRadiant.textContent = state.radiantTides.toLocaleString();
+        els.chipForging.textContent = state.forgingTides.toLocaleString();
+
+        els.charProbText.textContent = formatPct(res.charProb);
+        els.charTargetLabel.textContent = CHAR_LABELS[state.targetChar];
+        els.charBar.style.width = `${(res.charProb * 100).toFixed(2)}%`;
+        els.charExpText.textContent = `${res.charExp.toFixed(1)}뽑`;
+        els.charExtraExpText.textContent = `${res.charExtraExp.toFixed(1)}뽑`;
+
+        els.weaponProbText.textContent = formatPct(res.weaponProb);
+        els.weaponTargetLabel.textContent = WEAPON_LABELS[state.targetWeapon];
+        els.weaponBar.style.width = `${(res.weaponProb * 100).toFixed(2)}%`;
+        els.weaponExpText.textContent = `${res.weaponExp.toFixed(1)}뽑`;
+        els.weaponExtraExpText.textContent = `${res.weaponExtraExp.toFixed(1)}뽑`;
+
+        renderChart(res);
+        renderMilestones(res);
+      }
 
       function updateThemeButton() {
         const isLight = document.documentElement.dataset.theme === 'light';
-        icon.textContent = isLight ? '🌙' : '☀️';
-        label.textContent = isLight ? '다크 모드' : '라이트 모드';
+        els.themeIcon.textContent = isLight ? '🌙' : '☀️';
+        els.themeToggle.title = isLight ? '다크 모드' : '라이트 모드';
+        els.themeToggle.setAttribute('aria-label', isLight ? '다크 모드로 전환' : '라이트 모드로 전환');
       }
 
-      btn.addEventListener('click', () => {
+      els.themeToggle.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
         document.documentElement.dataset.theme = next;
         try {
@@ -349,7 +1472,45 @@
         updateThemeButton();
       });
 
+      ['lunite', 'astrite', 'radiantTides', 'forgingTides', 'charPity', 'weaponPity', 'targetChar', 'targetWeapon'].forEach((id) => {
+        els[id].addEventListener('input', () => {
+          readInputsToState();
+          saveState();
+          render();
+        });
+        els[id].addEventListener('change', () => {
+          readInputsToState();
+          syncInputsFromState();
+          saveState();
+          render();
+        });
+      });
+
+      els.btnHalfPity.addEventListener('click', () => {
+        state.isGuaranteed = false;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      els.btnGuaranteed.addEventListener('click', () => {
+        state.isGuaranteed = true;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      els.resetBtn.addEventListener('click', () => {
+        state = Object.assign({}, DEFAULTS);
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      loadState();
+      syncInputsFromState();
       updateThemeButton();
+      render();
     })();
   </script>
 </body>
