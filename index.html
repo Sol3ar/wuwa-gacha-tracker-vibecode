@@ -1159,6 +1159,13 @@
         return e;
       }
 
+      function lastNonZeroIndex(pmf) {
+        for (let i = pmf.length - 1; i >= 0; i--) {
+          if (pmf[i] > 0) return i;
+        }
+        return 0;
+      }
+
       function compute(state) {
         const totalAstriteEq = state.lunite + state.astrite;
         const sharedPulls = Math.floor(totalAstriteEq / 160);
@@ -1170,6 +1177,10 @@
         const extraCharPMF = collapseByFreePulls(cPMF, state.radiantTides);
         const extraWeaponPMF = collapseByFreePulls(wPMF, state.forgingTides);
         const combinedPMF = convolve(extraCharPMF, extraWeaponPMF);
+
+        const totalMaxPulls = lastNonZeroIndex(combinedPMF);
+        const charMaxPulls = lastNonZeroIndex(extraCharPMF);
+        const weaponMaxPulls = lastNonZeroIndex(extraWeaponPMF);
 
         const cdf = new Float64Array(combinedPMF.length);
         let acc = 0;
@@ -1184,6 +1195,12 @@
           totalProb: sumUpTo(combinedPMF, sharedPulls),
           charProb: sumUpTo(extraCharPMF, sharedPulls),
           weaponProb: sumUpTo(extraWeaponPMF, sharedPulls),
+          totalMaxPulls,
+          charMaxPulls,
+          weaponMaxPulls,
+          totalCertain: sharedPulls >= totalMaxPulls,
+          charCertain: sharedPulls >= charMaxPulls,
+          weaponCertain: sharedPulls >= weaponMaxPulls,
           charExp: expectedValue(cPMF),
           charExtraExp: expectedValue(extraCharPMF),
           weaponExp: expectedValue(wPMF),
@@ -1281,8 +1298,12 @@
         state.targetWeapon = clampInt(els.targetWeapon.value, 0, 5);
       }
 
-      function formatPct(p) {
-        return (p * 100).toFixed(1) + '%';
+      function formatPct(p, isCertain = false) {
+        if (isCertain) return '100.0%';
+        const pct = p * 100;
+        if (pct >= 99.95) return '>99.9%';
+        if (pct > 0 && pct < 0.05) return '<0.1%';
+        return pct.toFixed(1) + '%';
       }
 
       function getStatusInfo(p) {
@@ -1381,7 +1402,7 @@
           hoverDot.setAttribute('opacity', '1');
 
           const tip = els.chartTooltip;
-          tip.innerHTML = `<strong>${pulls}뽑</strong> · <strong>${formatPct(prob)}</strong>`;
+          tip.innerHTML = `<strong>${pulls}뽑</strong> · <strong>${formatPct(prob, pulls >= res.totalMaxPulls)}</strong>`;
           tip.style.opacity = '1';
           const boxRect = els.chartBox.getBoundingClientRect();
           const left = Math.min(boxRect.width - 120, Math.max(8, clientX - boxRect.left + 10));
@@ -1404,11 +1425,13 @@
       function renderMilestones(res) {
         const targets = [0.5, 0.75, 0.8, 0.9, 0.99, 1.0];
         els.milestoneBody.innerHTML = targets.map((t) => {
-          let reqPulls = res.cdf.length - 1;
-          for (let i = 0; i < res.cdf.length; i++) {
-            if (res.cdf[i] >= t - 1e-12) {
-              reqPulls = i;
-              break;
+          let reqPulls = res.totalMaxPulls;
+          if (t < 1.0) {
+            for (let i = 0; i <= res.totalMaxPulls; i++) {
+              if (res.cdf[i] >= t - 1e-12) {
+                reqPulls = i;
+                break;
+              }
             }
           }
           const addPulls = Math.max(0, reqPulls - res.sharedPulls);
@@ -1438,7 +1461,7 @@
 
         els.heroRing.style.strokeDashoffset = offset.toFixed(2);
         els.heroRing.style.stroke = st.color;
-        els.heroPct.textContent = formatPct(res.totalProb);
+        els.heroPct.textContent = formatPct(res.totalProb, res.totalCertain);
         els.statusBadge.textContent = st.text;
         els.statusBadge.className = `status-badge ${st.cls}`;
 
@@ -1452,13 +1475,13 @@
         els.chipRadiant.textContent = state.radiantTides.toLocaleString();
         els.chipForging.textContent = state.forgingTides.toLocaleString();
 
-        els.charProbText.textContent = formatPct(res.charProb);
+        els.charProbText.textContent = formatPct(res.charProb, res.charCertain);
         els.charTargetLabel.textContent = formatTargetCount(state.targetChar);
         els.charBar.style.width = `${(res.charProb * 100).toFixed(2)}%`;
         els.charExpText.textContent = `${res.charExp.toFixed(1)}뽑`;
         els.charExtraExpText.textContent = `${res.charExtraExp.toFixed(1)}뽑`;
 
-        els.weaponProbText.textContent = formatPct(res.weaponProb);
+        els.weaponProbText.textContent = formatPct(res.weaponProb, res.weaponCertain);
         els.weaponTargetLabel.textContent = formatTargetCount(state.targetWeapon);
         els.weaponBar.style.width = `${(res.weaponProb * 100).toFixed(2)}%`;
         els.weaponExpText.textContent = `${res.weaponExp.toFixed(1)}뽑`;
