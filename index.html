@@ -1141,6 +1141,30 @@
       color: var(--gold);
     }
 
+    .guide-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .guide-arrow {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .guide-mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+    }
+
     .guide-text {
       font-size: 12.5px;
       color: var(--text-secondary);
@@ -2355,10 +2379,12 @@
       }
 
       function renderBuildGuide(char) {
-        const weaponChips = char.weapons.map((w) => {
+        const arrow = '<span class="guide-arrow" aria-hidden="true">→</span>';
+
+        const weaponFlow = char.weapons.map((w) => {
           const tag = w.tag ? ` <small>[${escapeHtml(w.tag)}]</small>` : '';
           return `<span class="guide-chip">${escapeHtml(w.name)}${tag}</span>`;
-        }).join('');
+        }).join(arrow);
 
         const echoChips = char.echoSets.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join('')
           + (char.mainEcho ? `<span class="guide-chip highlight">메인: ${escapeHtml(char.mainEcho)}</span>` : '');
@@ -2367,7 +2393,21 @@
           `<div class="guide-text"><span class="guide-chip">${escapeHtml(m.layout)}</span> ${escapeHtml(m.summary)}</div>`
         )).join('');
 
-        const skillChips = char.skillPriority.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join('');
+        let skillHtml = '';
+        if (char.skillPriority.some((s) => s.includes(':'))) {
+          skillHtml = char.skillPriority.map((line) => {
+            const sep = line.indexOf(':');
+            if (sep === -1) {
+              return `<div class="guide-flow"><span class="guide-chip">${escapeHtml(line)}</span></div>`;
+            }
+            const mode = line.slice(0, sep).trim();
+            const items = line.slice(sep + 1).replace(/\s*우선\s*$/, '').split(',').map((s) => s.trim()).filter(Boolean);
+            return `<div class="guide-flow"><span class="guide-mode-tag">${escapeHtml(mode)}</span>${items.map((item) => `<span class="guide-chip">${escapeHtml(item)}</span>`).join(arrow)}</div>`;
+          }).join('');
+        } else {
+          const skillFlow = char.skillPriority.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join(arrow);
+          skillHtml = `<div class="guide-flow">${skillFlow}</div>`;
+        }
 
         const notesHtml = char.notes && char.notes.length
           ? `<div class="guide-row">
@@ -2381,7 +2421,7 @@
         buildEls.guide.innerHTML = `
           <div class="guide-row">
             <div class="guide-label">무기</div>
-            <div class="guide-content"><div class="pill-row">${weaponChips}</div></div>
+            <div class="guide-content"><div class="guide-flow">${weaponFlow}</div></div>
           </div>
           <div class="guide-row">
             <div class="guide-label">에코</div>
@@ -2393,7 +2433,7 @@
           </div>
           <div class="guide-row">
             <div class="guide-label">스킬</div>
-            <div class="guide-content"><div class="pill-row">${skillChips}</div></div>
+            <div class="guide-content">${skillHtml}</div>
           </div>
           ${notesHtml}
         `;
