@@ -1,0 +1,8 @@
+# Local verification & build outputs
+verify_math.mjs
+android-app/build/
+android-app/dist/
+android-app/*.jks
+android-app/*.idsig
+android-app/res/drawable-nodpi/brand_logo.webp
+android-app/res/mipmap-xxhdpi/ic_launcher.webp
