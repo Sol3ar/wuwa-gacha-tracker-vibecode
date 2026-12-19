@@ -775,6 +775,393 @@
       flex-direction: column;
       gap: 4px;
     }
+
+    /* Tabs */
+    .topbar-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
+      box-shadow: inset 0 0 0 1px var(--gold-border);
+    }
+
+    .tab-panel[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .topbar-tabs {
+        order: 3;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .tab-btn {
+        text-align: center;
+      }
+    }
+
+    /* Build Checker */
+    .build-search {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .build-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .build-search:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-pill,
+    .preset-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-pill:hover,
+    .preset-pill:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .filter-pill.active,
+    .preset-pill.active {
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
+      border-color: var(--gold-border);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+      max-height: 224px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (max-width: 400px) {
+      .char-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .char-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .char-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .char-item.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+
+    .char-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-dot.pass {
+      background: var(--gold);
+    }
+
+    .status-dot.wip {
+      background: var(--cyan);
+    }
+
+    .char-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 18px 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .build-meta-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .build-preset-wrap {
+      margin-bottom: 12px;
+    }
+
+    .build-er-note {
+      grid-column: 1 / -1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stat-compare-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-compare-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-compare-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-compare-vals {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .stat-compare-vals strong {
+      color: var(--text-primary);
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-pass {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .delta-miss {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .delta-empty {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .delta-opt {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    .stat-compare-row .progress-track {
+      margin-bottom: 0;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .guide-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 3px;
+    }
+
+    .guide-content {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .guide-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .guide-chip small {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .guide-chip.highlight {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .guide-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .guide-notes {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .status-unentered {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -783,6 +1170,10 @@
       <div class="brand">
         <img class="brand-icon" src="assets/brand-logo.webp" width="34" height="34" alt="" decoding="async" />
         <div class="brand-title">명조 튜닝 계산기</div>
+      </div>
+      <div class="topbar-tabs" role="tablist" aria-label="기능 선택">
+        <button id="tabGacha" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panelGacha">튜닝 확률</button>
+        <button id="tabBuild" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelBuild">육성 체크</button>
       </div>
       <div class="topbar-actions">
         <button id="resetBtn" class="icon-btn" type="button" title="입력값 초기화" aria-label="입력값 초기화">↺</button>
@@ -794,6 +1185,7 @@
   </header>
 
   <main class="container">
+    <div id="panelGacha" class="tab-panel" role="tabpanel" aria-labelledby="tabGacha">
     <div class="layout">
       <!-- Left: Inputs -->
       <section class="stack-col" aria-label="입력">
@@ -1053,8 +1445,85 @@
         </details>
       </section>
     </div>
+    </div>
+
+    <div id="panelBuild" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild" hidden>
+      <div class="layout">
+        <!-- Left: Character Picker & Stat Inputs -->
+        <section class="stack-col" aria-label="캐릭터 선택 및 스탯 입력">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">캐릭터 선택</h2>
+            </div>
+            <input id="buildSearch" class="build-search" type="search" placeholder="캐릭터 검색" autocomplete="off" />
+            <div id="buildElemFilters" class="pill-row" role="group" aria-label="속성 필터"></div>
+            <div id="buildCharGrid" class="char-grid" role="listbox" aria-label="캐릭터 목록"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 id="buildCharName" class="card-title">캐릭터</h2>
+                <div id="buildCharMeta" class="build-meta-sub">-</div>
+              </div>
+              <button id="buildClearCharBtn" class="btn-mini" type="button">초기화</button>
+            </div>
+            <div id="buildPresetWrap" class="build-preset-wrap" hidden>
+              <div id="buildPresetList" class="pill-row" role="group" aria-label="세팅 프리셋"></div>
+            </div>
+            <div id="buildStatInputs" class="currency-grid"></div>
+          </div>
+        </section>
+
+        <!-- Right: Summary, Comparison & Guide -->
+        <section class="stack-col" aria-label="육성 체크 결과">
+          <div class="card hero-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" stroke-width="10"></circle>
+                <circle id="buildHeroRing" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+              </svg>
+              <div class="ring-center">
+                <div id="buildHeroPct" class="ring-pct">-</div>
+              </div>
+            </div>
+            <div class="hero-meta">
+              <div class="hero-top-row">
+                <span id="buildStatusBadge" class="status-badge status-unentered">미입력</span>
+                <span id="buildHeroTitle" class="target-pill">-</span>
+              </div>
+              <div id="buildHeroChips" class="hero-chips"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">스탯별 비교</h2>
+            </div>
+            <div id="buildStatBars" class="stat-compare-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">세팅 가이드</h2>
+            </div>
+            <div id="buildGuide" class="guide-list"></div>
+          </div>
+
+          <details class="ref-details">
+            <summary>기준 출처 (이정도면 잘키웠다표 · 2026-12-05)</summary>
+            <div class="ref-body">
+              <div><a href="https://arca.live/w/wutheringwaves/%EC%9D%B4%EC%A0%95%EB%8F%84%EB%A9%B4%20%EC%9E%98%ED%82%A4%EC%9B%A0%EB%8B%A4%ED%91%9C" target="_blank" rel="noopener noreferrer">이정도면 잘키웠다표 위키</a> · <a href="https://arca.live/b/wutheringwaves/107387981" target="_blank" rel="noopener noreferrer">에코 세팅글</a> · <a href="https://arca.live/b/wutheringwaves/150383775" target="_blank" rel="noopener noreferrer">이잘키표 보는 법</a></div>
+              <div>라이선스: CC BY-SA 4.0 · 입력 스탯은 브라우저에 자동 저장됩니다.</div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
   </main>
 
+  <script src="data/character-benchmarks.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = 'wuwa_convene_v1';
@@ -1535,7 +2004,498 @@
         render();
       });
 
+      const ACTIVE_TAB_KEY = 'wuwa_active_tab';
+      const BUILD_STORAGE_KEY = 'wuwa_builds_v1';
+      const tabGacha = document.getElementById('tabGacha');
+      const tabBuild = document.getElementById('tabBuild');
+      const panelGacha = document.getElementById('panelGacha');
+      const panelBuild = document.getElementById('panelBuild');
+      let activeTab = 'gacha';
+
+      function setActiveTab(tab) {
+        activeTab = tab === 'build' ? 'build' : 'gacha';
+        const isBuild = activeTab === 'build';
+        tabGacha.setAttribute('aria-selected', String(!isBuild));
+        tabBuild.setAttribute('aria-selected', String(isBuild));
+        panelGacha.hidden = isBuild;
+        panelBuild.hidden = !isBuild;
+        const resetLabel = isBuild ? '현재 캐릭터 스탯 초기화' : '입력값 초기화';
+        els.resetBtn.title = resetLabel;
+        els.resetBtn.setAttribute('aria-label', resetLabel);
+        try {
+          localStorage.setItem(ACTIVE_TAB_KEY, activeTab);
+        } catch (e) {}
+      }
+
+      tabGacha.addEventListener('click', () => setActiveTab('gacha'));
+      tabBuild.addEventListener('click', () => setActiveTab('build'));
+
+      // --- Character Build Checker ---
+      const benchmarkData = window.WUWA_BENCHMARKS || { meta: { elements: [] }, characters: [] };
+      const buildChars = benchmarkData.characters || [];
+      const buildCharMap = Object.create(null);
+      buildChars.forEach((c) => { buildCharMap[c.id] = c; });
+
+      const buildEls = {
+        search: document.getElementById('buildSearch'),
+        elemFilters: document.getElementById('buildElemFilters'),
+        charGrid: document.getElementById('buildCharGrid'),
+        charName: document.getElementById('buildCharName'),
+        charMeta: document.getElementById('buildCharMeta'),
+        clearCharBtn: document.getElementById('buildClearCharBtn'),
+        presetWrap: document.getElementById('buildPresetWrap'),
+        presetList: document.getElementById('buildPresetList'),
+        statInputs: document.getElementById('buildStatInputs'),
+        heroRing: document.getElementById('buildHeroRing'),
+        heroPct: document.getElementById('buildHeroPct'),
+        statusBadge: document.getElementById('buildStatusBadge'),
+        heroTitle: document.getElementById('buildHeroTitle'),
+        heroChips: document.getElementById('buildHeroChips'),
+        statBars: document.getElementById('buildStatBars'),
+        guide: document.getElementById('buildGuide')
+      };
+
+      const STAT_KEYS = ['atk', 'hp', 'def', 'critRate', 'critDmg', 'er'];
+      const STAT_META = {
+        atk: { label: '공격력', unit: '', step: '1', inputmode: 'numeric' },
+        hp: { label: '체력', unit: '', step: '1', inputmode: 'numeric' },
+        def: { label: '방어력', unit: '', step: '1', inputmode: 'numeric' },
+        critRate: { label: '크확', unit: '%', step: '0.1', inputmode: 'decimal' },
+        critDmg: { label: '크피', unit: '%', step: '0.1', inputmode: 'decimal' },
+        er: { label: '공효', unit: '%', step: '0.1', inputmode: 'decimal' }
+      };
+
+      let buildState = {
+        selectedId: buildChars[0] ? buildChars[0].id : '',
+        selectedElement: '전체',
+        records: {}
+      };
+      let buildSearchQuery = '';
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function loadBuildState() {
+        try {
+          const raw = localStorage.getItem(BUILD_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.selectedId && buildCharMap[parsed.selectedId]) {
+                buildState.selectedId = parsed.selectedId;
+              }
+              if (typeof parsed.selectedElement === 'string') {
+                buildState.selectedElement = parsed.selectedElement;
+              }
+              if (parsed.records && typeof parsed.records === 'object') {
+                buildState.records = parsed.records;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveBuildState() {
+        try {
+          localStorage.setItem(BUILD_STORAGE_KEY, JSON.stringify(buildState));
+        } catch (e) {}
+      }
+
+      function emptyRecord(presetIdx) {
+        return { presetIdx: presetIdx || 0, atk: null, hp: null, def: null, critRate: null, critDmg: null, er: null };
+      }
+
+      function getRecord(charId) {
+        const rec = buildState.records[charId];
+        if (!rec || typeof rec !== 'object') return emptyRecord(0);
+        return rec;
+      }
+
+      function ensureRecord(charId) {
+        if (!buildState.records[charId] || typeof buildState.records[charId] !== 'object') {
+          buildState.records[charId] = emptyRecord(0);
+        }
+        return buildState.records[charId];
+      }
+
+      function hasSavedStats(charId) {
+        const rec = buildState.records[charId];
+        if (!rec) return false;
+        return STAT_KEYS.some((k) => typeof rec[k] === 'number' && Number.isFinite(rec[k]));
+      }
+
+      function getPreset(char) {
+        const rec = getRecord(char.id);
+        const idx = Math.max(0, Math.min(char.presets.length - 1, Math.floor(Number(rec.presetIdx) || 0)));
+        return { preset: char.presets[idx], idx };
+      }
+
+      function getBenchmarkFields(char, preset) {
+        const fields = [];
+        for (const k of ['atk', 'hp', 'def', 'critRate', 'critDmg']) {
+          if (typeof preset[k] === 'number') {
+            fields.push({ key: k, target: preset[k], required: true, er: null });
+          }
+        }
+        if (preset.er && ((preset.er.min !== null && preset.er.min > 0) || preset.er.note === '유효옵')) {
+          const isOptional = preset.er.min === null && preset.er.note === '유효옵';
+          fields.push({ key: 'er', target: preset.er.min, required: !isOptional, er: preset.er });
+        }
+        return fields;
+      }
+
+      function evaluateChar(char) {
+        const { preset, idx } = getPreset(char);
+        const rec = getRecord(char.id);
+        const fields = getBenchmarkFields(char, preset);
+        let requiredTotal = 0;
+        let requiredEntered = 0;
+        let passed = 0;
+        let ratioSum = 0;
+
+        const rows = fields.map((f) => {
+          const rawVal = rec[f.key];
+          const val = (typeof rawVal === 'number' && Number.isFinite(rawVal)) ? rawVal : null;
+          let status = 'empty';
+          let ratio = 0;
+          let delta = null;
+
+          if (f.required) {
+            requiredTotal++;
+            if (val !== null) {
+              requiredEntered++;
+              delta = val - f.target;
+              status = val >= f.target ? 'pass' : 'miss';
+              if (status === 'pass') passed++;
+              ratio = f.target > 0 ? Math.min(1, Math.max(0, val / f.target)) : 1;
+              ratioSum += ratio;
+            }
+          } else {
+            status = 'opt';
+            ratio = val !== null && val > 0 ? 1 : 0;
+          }
+
+          return { key: f.key, target: f.target, required: f.required, er: f.er, val, status, ratio, delta };
+        });
+
+        const avgPct = requiredEntered > 0 ? (ratioSum / requiredTotal) * 100 : null;
+        let overall = 'unentered';
+        if (requiredEntered === 0) overall = 'unentered';
+        else if (passed === requiredTotal && requiredTotal > 0) overall = 'pass';
+        else if (avgPct >= 90) overall = 'near';
+        else if (avgPct >= 75) overall = 'wip';
+        else overall = 'low';
+
+        return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, overall };
+      }
+
+      function formatStatValue(key, val) {
+        if (val === null || val === undefined) return '-';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          return Math.round(val).toLocaleString();
+        }
+        const formatted = Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
+        return `${formatted}%`;
+      }
+
+      function formatTargetLabel(row) {
+        if (!row.required) return '유효옵';
+        if (row.key === 'er' && row.er) {
+          let label = `${row.er.min}%`;
+          if (row.er.recommended && row.er.recommended > row.er.min) {
+            label = `${row.er.min}~${row.er.recommended}%`;
+          }
+          if (row.er.max) {
+            label += ` (최대 ${row.er.max}%)`;
+          }
+          return label;
+        }
+        return formatStatValue(row.key, row.target);
+      }
+
+      function formatDelta(key, delta) {
+        const sign = delta >= 0 ? '+' : '';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          const rounded = Math.round(delta);
+          return `${rounded >= 0 ? '✓ +' : ''}${rounded.toLocaleString()}`;
+        }
+        const rounded = Math.round(delta * 10) / 10;
+        const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+        return `${rounded >= 0 ? '✓ ' + sign : ''}${text}%`;
+      }
+
+      function renderBuildFilters() {
+        const savedCount = buildChars.filter((c) => hasSavedStats(c.id)).length;
+        const elements = ['전체'].concat(benchmarkData.meta.elements || [], [`저장됨`]);
+        buildEls.elemFilters.innerHTML = elements.map((el) => {
+          const label = el === '저장됨' ? `저장됨 (${savedCount})` : el;
+          const active = buildState.selectedElement === el ? ' active' : '';
+          return `<button type="button" class="filter-pill${active}" data-elem="${escapeHtml(el)}">${escapeHtml(label)}</button>`;
+        }).join('');
+
+        buildEls.elemFilters.querySelectorAll('.filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buildState.selectedElement = btn.dataset.elem;
+            saveBuildState();
+            renderBuildFilters();
+            renderBuildCharGrid();
+          });
+        });
+      }
+
+      function renderBuildCharGrid() {
+        const q = buildSearchQuery.trim().toLowerCase();
+        const filtered = buildChars.filter((c) => {
+          if (buildState.selectedElement === '저장됨') {
+            if (!hasSavedStats(c.id)) return false;
+          } else if (buildState.selectedElement !== '전체' && c.element !== buildState.selectedElement) {
+            return false;
+          }
+          if (q && !c.name.toLowerCase().includes(q) && !c.element.toLowerCase().includes(q)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          buildEls.charGrid.innerHTML = '<div class="char-empty">해당하는 캐릭터가 없습니다</div>';
+          return;
+        }
+
+        buildEls.charGrid.innerHTML = filtered.map((c) => {
+          const isActive = c.id === buildState.selectedId;
+          const saved = hasSavedStats(c.id);
+          let dot = '';
+          if (saved) {
+            const ev = evaluateChar(c);
+            dot = `<span class="status-dot ${ev.overall === 'pass' ? 'pass' : 'wip'}" aria-hidden="true"></span>`;
+          }
+          return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="char-item-name">${escapeHtml(c.name)}</span>${dot}</button>`;
+        }).join('');
+
+        buildEls.charGrid.querySelectorAll('.char-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buildState.selectedId = btn.dataset.charId;
+            saveBuildState();
+            renderBuildCharGrid();
+            renderBuildSelected();
+          });
+        });
+      }
+
+      function renderBuildResults(char) {
+        const ev = evaluateChar(char);
+        const circumference = 2 * Math.PI * 52;
+        const pct = ev.avgPct === null ? 0 : ev.avgPct;
+        const offset = circumference * (1 - pct / 100);
+
+        const statusMap = {
+          unentered: { text: '미입력', cls: 'status-unentered', color: 'var(--border-strong)' },
+          pass: { text: '잘 키움', cls: 'status-safe', color: 'var(--gold)' },
+          near: { text: '거의 완성', cls: 'status-even', color: 'var(--gold)' },
+          wip: { text: '육성 중', cls: 'status-likely', color: 'var(--cyan)' },
+          low: { text: '부족', cls: 'status-low', color: 'var(--danger)' }
+        };
+        const st = statusMap[ev.overall];
+
+        buildEls.heroRing.style.strokeDashoffset = offset.toFixed(2);
+        buildEls.heroRing.style.stroke = st.color;
+        buildEls.heroPct.textContent = ev.avgPct === null ? '-' : `${ev.avgPct.toFixed(0)}%`;
+        buildEls.statusBadge.textContent = st.text;
+        buildEls.statusBadge.className = `status-badge ${st.cls}`;
+        buildEls.heroTitle.textContent = `${char.name} · ${ev.preset.label}`;
+
+        const chips = [
+          `<span class="res-chip"><small>달성</small> ${ev.passed}/${ev.requiredTotal}</span>`,
+          `<span class="res-chip"><small>배치</small> ${escapeHtml(ev.preset.layout)}</span>`,
+          `<span class="res-chip"><small>노드</small> ${escapeHtml(char.statNode)}</span>`,
+          `<span class="res-chip"><small>궁통</small> ${char.energyCost}</span>`
+        ];
+        buildEls.heroChips.innerHTML = chips.join('');
+
+        buildEls.statBars.innerHTML = ev.rows.map((r) => {
+          const meta = STAT_META[r.key];
+          let badgeHtml = '';
+          let barColor = 'var(--cyan)';
+          if (r.status === 'pass') {
+            badgeHtml = `<span class="delta-badge delta-pass">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
+            barColor = 'var(--gold)';
+          } else if (r.status === 'miss') {
+            badgeHtml = `<span class="delta-badge delta-miss">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
+            barColor = 'var(--cyan)';
+          } else if (r.status === 'opt') {
+            badgeHtml = `<span class="delta-badge delta-opt">유효옵</span>`;
+            barColor = 'var(--cyan)';
+          } else {
+            badgeHtml = `<span class="delta-badge delta-empty">-</span>`;
+          }
+          const widthPct = (r.ratio * 100).toFixed(1);
+          const curText = formatStatValue(r.key, r.val);
+          const tgtText = formatTargetLabel(r);
+          return `
+            <div class="stat-compare-row">
+              <div class="stat-compare-top">
+                <span class="stat-compare-name">${escapeHtml(meta.label)}</span>
+                <span class="stat-compare-vals">
+                  <span><strong>${escapeHtml(curText)}</strong> / ${escapeHtml(tgtText)}</span>
+                  ${badgeHtml}
+                </span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${widthPct}%; background: ${barColor};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBuildGuide(char) {
+        const weaponChips = char.weapons.map((w) => {
+          const tag = w.tag ? ` <small>[${escapeHtml(w.tag)}]</small>` : '';
+          return `<span class="guide-chip">${escapeHtml(w.name)}${tag}</span>`;
+        }).join('');
+
+        const echoChips = char.echoSets.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join('')
+          + (char.mainEcho ? `<span class="guide-chip highlight">메인: ${escapeHtml(char.mainEcho)}</span>` : '');
+
+        const mainStatsHtml = char.echoMainStats.map((m) => (
+          `<div class="guide-text"><span class="guide-chip">${escapeHtml(m.layout)}</span> ${escapeHtml(m.summary)}</div>`
+        )).join('');
+
+        const skillChips = char.skillPriority.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join('');
+
+        const notesHtml = char.notes && char.notes.length
+          ? `<div class="guide-row">
+               <div class="guide-label">참고</div>
+               <div class="guide-content">
+                 <ul class="guide-notes">${char.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+               </div>
+             </div>`
+          : '';
+
+        buildEls.guide.innerHTML = `
+          <div class="guide-row">
+            <div class="guide-label">무기</div>
+            <div class="guide-content"><div class="pill-row">${weaponChips}</div></div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">에코</div>
+            <div class="guide-content"><div class="pill-row">${echoChips}</div></div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">주옵</div>
+            <div class="guide-content">${mainStatsHtml}</div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">스킬</div>
+            <div class="guide-content"><div class="pill-row">${skillChips}</div></div>
+          </div>
+          ${notesHtml}
+        `;
+      }
+
+      function renderBuildSelected() {
+        const char = buildCharMap[buildState.selectedId] || buildChars[0];
+        if (!char) return;
+        buildState.selectedId = char.id;
+        const { preset, idx } = getPreset(char);
+        const rec = getRecord(char.id);
+
+        buildEls.charName.textContent = char.name;
+        buildEls.charMeta.textContent = `${char.element} · ${char.position}`;
+
+        if (char.presets.length > 1) {
+          buildEls.presetWrap.hidden = false;
+          buildEls.presetList.innerHTML = char.presets.map((p, i) => (
+            `<button type="button" class="preset-pill${i === idx ? ' active' : ''}" data-preset-idx="${i}">${escapeHtml(p.label)}</button>`
+          )).join('');
+          buildEls.presetList.querySelectorAll('.preset-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const targetRec = ensureRecord(char.id);
+              targetRec.presetIdx = Number(btn.dataset.presetIdx) || 0;
+              saveBuildState();
+              renderBuildSelected();
+              renderBuildCharGrid();
+            });
+          });
+        } else {
+          buildEls.presetWrap.hidden = true;
+          buildEls.presetList.innerHTML = '';
+        }
+
+        const fields = getBenchmarkFields(char, preset);
+        let inputsHtml = fields.map((f) => {
+          const meta = STAT_META[f.key];
+          const val = (typeof rec[f.key] === 'number' && Number.isFinite(rec[f.key])) ? String(rec[f.key]) : '';
+          const placeholder = f.target !== null ? String(f.target) : '-';
+          return `
+            <label class="currency-tile">
+              <span class="currency-body">
+                <span class="currency-name">${escapeHtml(meta.label)}${meta.unit ? ` (${meta.unit})` : ''}</span>
+                <input class="currency-input build-stat-input" type="number" inputmode="${meta.inputmode}" min="0" step="${meta.step}" data-stat-key="${f.key}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(val)}" />
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        if (char.energyCost === 0) {
+          inputsHtml += `<div class="build-er-note">공효 불필요 (궁통 0)</div>`;
+        }
+
+        buildEls.statInputs.innerHTML = inputsHtml;
+        buildEls.statInputs.querySelectorAll('.build-stat-input').forEach((input) => {
+          input.addEventListener('input', () => {
+            const key = input.dataset.statKey;
+            const raw = input.value.trim();
+            const targetRec = ensureRecord(char.id);
+            if (raw === '') {
+              targetRec[key] = null;
+            } else {
+              const n = Number(raw);
+              targetRec[key] = Number.isFinite(n) && n >= 0 ? n : null;
+            }
+            saveBuildState();
+            renderBuildResults(char);
+            renderBuildFilters();
+            renderBuildCharGrid();
+          });
+        });
+
+        renderBuildResults(char);
+        renderBuildGuide(char);
+      }
+
+      function clearSelectedCharStats() {
+        const char = buildCharMap[buildState.selectedId];
+        if (!char) return;
+        const { idx } = getPreset(char);
+        delete buildState.records[char.id];
+        if (idx > 0) {
+          buildState.records[char.id] = emptyRecord(idx);
+        }
+        saveBuildState();
+        renderBuildFilters();
+        renderBuildCharGrid();
+        renderBuildSelected();
+      }
+
+      buildEls.search.addEventListener('input', () => {
+        buildSearchQuery = buildEls.search.value;
+        renderBuildCharGrid();
+      });
+
+      buildEls.clearCharBtn.addEventListener('click', clearSelectedCharStats);
+
       els.resetBtn.addEventListener('click', () => {
+        if (activeTab === 'build') {
+          clearSelectedCharStats();
+          return;
+        }
         state = Object.assign({}, DEFAULTS);
         syncInputsFromState();
         saveState();
@@ -1546,6 +2506,17 @@
       syncInputsFromState();
       updateThemeButton();
       render();
+
+      loadBuildState();
+      renderBuildFilters();
+      renderBuildCharGrid();
+      renderBuildSelected();
+
+      try {
+        setActiveTab(localStorage.getItem(ACTIVE_TAB_KEY) || 'gacha');
+      } catch (e) {
+        setActiveTab('gacha');
+      }
     })();
   </script>
 </body>
