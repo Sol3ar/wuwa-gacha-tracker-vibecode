@@ -2,9 +2,9 @@
   "meta": {
     "sourceTitle": "이정도면 잘키웠다표 - 명조 채널 위키",
     "sourceUrl": "https://arca.live/w/wutheringwaves/%EC%9D%B4%EC%A0%95%EB%8F%84%EB%A9%B4%20%EC%9E%98%ED%82%A4%EC%9B%A0%EB%8B%A4%ED%91%9C",
-    "lastModifiedKst": "2026-12-05 10:13:34",
+    "lastModifiedKst": "2026-12-26 19:17:59",
     "license": "CC BY-SA 4.0",
-    "characterCount": 47,
+    "characterCount": 48,
     "elements": ["기류", "용융", "응결", "전도", "인멸", "회절"],
     "referenceLinks": [
       {
@@ -754,6 +754,58 @@
         }
       ],
       "notes": ["메인 에코는 만와뢰 · 잔해"]
+    },
+    {
+      "id": "anna",
+      "name": "안나",
+      "element": "용융",
+      "position": "서브 딜러",
+      "statNode": "크리티컬",
+      "skillPriority": ["일반 공격", "공명 회로", "공명 해방"],
+      "weapons": [
+        { "name": "악몽의 욕망", "tag": "전무" },
+        { "name": "꼭두각시의 손", "tag": "음림" },
+        { "name": "파도의 기록", "tag": "구상시" }
+      ],
+      "echoSets": [
+        "욕망의 핏빛 가시관[43311][유지]",
+        "역광 속 눈부신 서약[43311][파동]",
+        "떠오르는 구름[43311][파동]",
+        "긴 여정을 떠나는 별[43311][메인딜]"
+      ],
+      "mainEcho": "4코 폴레모스 (욕망의 핏빛 가시관)",
+      "echoMainStats": [
+        { "layout": "43311", "summary": "4코: 크피 / 3코(1): 용융피증 / 3코(2): 용융피증 또는 공퍼" }
+      ],
+      "primaryStat": "atk",
+      "energyCost": 125,
+      "presets": [
+        {
+          "label": "속속 (43311)",
+          "layout": "43311",
+          "atk": 2000,
+          "hp": null,
+          "def": null,
+          "critRate": 70,
+          "critDmg": 260,
+          "er": { "min": 125, "recommended": 125, "note": "125 이상 권장" }
+        },
+        {
+          "label": "속공 (43311)",
+          "layout": "43311",
+          "atk": 2300,
+          "hp": null,
+          "def": null,
+          "critRate": 70,
+          "critDmg": 260,
+          "er": { "min": 125, "recommended": 125, "note": "125 이상 권장" }
+        }
+      ],
+      "notes": [
+        "공식 겜안분임 그림자셋 스캠임 주의하셈",
+        "욕망의 핏빛 가시관 메인 에코는 4코 폴레모스",
+        "조화 유지 모드는 구름셋 비추"
+      ]
     },
     {
       "id": "zhezhi",
