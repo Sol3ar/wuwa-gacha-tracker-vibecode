@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>명조 튜닝 계산기 — 바텀시트 시안</title>
+  <link rel="icon" type="image/webp" href="assets/brand-logo.webp" />
+  <link rel="apple-touch-icon" href="assets/brand-logo.webp" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('wuwa_convene_theme');
+        var theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #000000;
+      --bg-topbar: #000000;
+      --bg-surface: #0b0b0b;
+      --bg-hover: rgba(255, 255, 255, 0.06);
+      --track-bg: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --input-bg: #141416;
+      --input-border: rgba(255, 255, 255, 0.10);
+      --sheet-backdrop: rgba(0, 0, 0, 0.72);
+      --sheet-bg: #0c0c0e;
+      --sheet-border: rgba(255, 255, 255, 0.14);
+      --sheet-handle: rgba(255, 255, 255, 0.24);
+      --dot-empty: rgba(255, 255, 255, 0.12);
+      --text-primary: #ffffff;
+      --text-secondary: #b5b5b5;
+      --text-muted: #707070;
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.12);
+      --gold-border: rgba(250, 204, 21, 0.45);
+      --cyan: #ffffff;
+      --cyan-soft: rgba(255, 255, 255, 0.10);
+      --success: #facc15;
+      --warn: #fde047;
+      --danger: #f87171;
+      --tier-red: #f87171;
+      --tier-orange: #fb923c;
+      --tier-yellow: #facc15;
+      --tier-green: #4ade80;
+      --chart-grid: rgba(255, 255, 255, 0.09);
+      --chart-axis: #858585;
+      --chart-area: rgba(250, 204, 21, 0.12);
+      --chart-line: #facc15;
+      --chart-marker: #ffffff;
+      --tooltip-bg: #0b0b0b;
+      --tooltip-border: rgba(250, 204, 21, 0.45);
+      --icon-shadow: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #ffffff;
+      --bg-topbar: #ffffff;
+      --bg-surface: #f5f7fb;
+      --bg-hover: rgba(15, 23, 42, 0.05);
+      --track-bg: rgba(15, 23, 42, 0.10);
+      --border: #e2e8f0;
+      --border-strong: #94a3b8;
+      --input-bg: #f1f5f9;
+      --input-border: #dce3ef;
+      --sheet-backdrop: rgba(15, 23, 42, 0.45);
+      --sheet-bg: #ffffff;
+      --sheet-border: #e2e8f0;
+      --sheet-handle: rgba(15, 23, 42, 0.18);
+      --dot-empty: rgba(15, 23, 42, 0.12);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --gold: #b47b16;
+      --gold-soft: rgba(180, 123, 22, 0.10);
+      --gold-border: rgba(180, 123, 22, 0.40);
+      --cyan: #0d9488;
+      --cyan-soft: rgba(13, 148, 136, 0.10);
+      --success: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --tier-red: #dc2626;
+      --tier-orange: #ea580c;
+      --tier-yellow: #ca8a04;
+      --tier-green: #16a34a;
+      --chart-grid: rgba(71, 85, 105, 0.12);
+      --chart-axis: #64748b;
+      --chart-area: rgba(13, 148, 136, 0.11);
+      --chart-line: #0d9488;
+      --chart-marker: #b47b16;
+      --tooltip-bg: #ffffff;
+      --tooltip-border: #cbd5e1;
+      --icon-shadow: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.22));
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--gold);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+
+    /* Topbar (flat, borderless controls + underline tabs) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 0;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      filter: var(--icon-shadow);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: -0.01em;
+      margin-left: -2px;
+    }
+
+    .topbar-tabs {
+      display: inline-flex;
+      align-items: stretch;
+      gap: 20px;
+      align-self: stretch;
+    }
+
+    .tab-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 16px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--gold);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .tab-panel[hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      .topbar-inner {
+        flex-wrap: wrap;
+        gap: 0 12px;
+        padding: 0 16px;
+      }
+      .topbar-tabs {
+        order: 3;
+        width: 100%;
+        gap: 0;
+        border-top: 1px solid var(--border);
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 11px 0;
+        text-align: center;
+      }
+    }
+
+    /* Main Flat Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 20px 16px 44px;
+      }
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 40px;
+      align-items: start;
+    }
+
+    .layout > section:first-child {
+      padding-right: 36px;
+      border-right: 1px solid var(--border);
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+      .layout > section:first-child {
+        padding-right: 0;
+        padding-bottom: 24px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Flat Section (no outer card box!) */
+    .card {
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+    }
+
+    .stack-col > .card + .card,
+    .stack-col > .breakdown-grid,
+    .stack-col > details.ref-details {
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-head-center {
+      align-items: center;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Currency & Stat Input Grid (subtle distinct editable input surface, zero nested boxes) */
+    .currency-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 12px;
+    }
+
+    @media (max-width: 400px) {
+      .currency-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+    }
+
+    .currency-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      cursor: text;
+      transition: border-color 0.15s ease;
+    }
+
+    .currency-tile:focus-within {
+      border-color: var(--gold);
+    }
+
+    .currency-icon-wrap {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+    }
+
+    .currency-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      filter: var(--icon-shadow);
+    }
+
+    .currency-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .currency-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .currency-input,
+    .build-stat-input {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .currency-input::placeholder,
+    .build-stat-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.55;
+      font-weight: 500;
+    }
+
+    .currency-input::-webkit-outer-spin-button,
+    .currency-input::-webkit-inner-spin-button,
+    .build-stat-input::-webkit-outer-spin-button,
+    .build-stat-input::-webkit-inner-spin-button,
+    input[type="number"].box-input::-webkit-outer-spin-button,
+    input[type="number"].box-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Summary Strip (flat hairline columns, no boxes) */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mini-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 0 10px;
+    }
+
+    .mini-stat:first-child {
+      padding-left: 0;
+    }
+
+    .mini-stat + .mini-stat {
+      border-left: 1px solid var(--border);
+    }
+
+    .mini-stat-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .mini-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex: 0 0 16px;
+      filter: var(--icon-shadow);
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mini-val {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .gold-text { color: var(--gold); }
+    .cyan-text { color: var(--cyan); }
+
+    /* Banner Controls (flat stacked rows, distinct editable inputs vs flat static text) */
+    .banner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .banner-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .banner-row + .banner-row {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .banner-controls {
+      display: grid;
+      grid-template-columns: 76px 1fr 92px;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 400px) {
+      .banner-controls {
+        grid-template-columns: 68px 1fr 84px;
+        gap: 10px;
+      }
+    }
+
+    .compact-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .compact-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="number"].box-input,
+    select.box-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color 0.15s ease;
+    }
+
+    select.box-select {
+      padding: 0 8px;
+      cursor: pointer;
+    }
+
+    select.box-select option {
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    input[type="number"].box-input:focus,
+    select.box-select:focus {
+      border-color: var(--gold);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 36px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .segmented button {
+      position: relative;
+      border: 0;
+      padding: 0 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .segmented button:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented button.active {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .segmented button.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    /* Static text indicator (flat, borderless, non-editable) */
+    .pill-fixed {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      background: transparent;
+      border: 0;
+      padding: 0 2px;
+    }
+
+    /* Hero (flat on canvas) */
+    .hero-card {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 22px;
+      align-items: center;
+    }
+
+    @media (max-width: 520px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+        gap: 14px;
+      }
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 116px;
+      height: 116px;
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      word-break: keep-all;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      .hero-meta {
+        width: 100%;
+      }
+      .hero-top-row,
+      .hero-chips {
+        justify-content: center;
+      }
+    }
+
+    .status-badge {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .status-safe { color: var(--success); }
+    .status-likely { color: var(--cyan); }
+    .status-even { color: var(--warn); }
+    .status-lucky { color: var(--gold); }
+    .status-low { color: var(--danger); }
+    .status-unentered { color: var(--text-muted); }
+
+    .target-pill {
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      word-break: keep-all;
+    }
+
+    .hero-chips {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .res-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      word-break: keep-all;
+    }
+
+    .res-chip small {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 2x2 Grid for Build Hero Meta */
+    #buildHeroChips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 20px;
+      margin-top: 2px;
+      text-align: left;
+    }
+
+    #buildHeroChips .res-chip {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #buildHeroChips .res-chip small {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      #buildHeroChips {
+        max-width: 300px;
+        margin: 2px auto 0;
+        width: 100%;
+      }
+    }
+
+    /* Breakdown Split (2 flat columns separated by a hairline) */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .breakdown-grid > .card + .card {
+      padding-left: 24px;
+      border-left: 1px solid var(--border);
+    }
+
+    @media (max-width: 560px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .breakdown-grid > .card + .card {
+        padding-left: 0;
+        padding-top: 18px;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .sub-metric {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .big-num {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .sub-tag {
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .stat-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-line strong {
+      color: var(--text-primary);
+    }
+
+    .subview-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .subview-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 2px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .subview-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .subview-btn[aria-selected="true"] {
+      color: var(--gold);
+    }
+
+    .subview-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .subview-panel[hidden] {
+      display: none !important;
+    }
+
+    /* Chart */
+    .chart-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      border: 1px solid var(--tooltip-border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* Milestone Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 4px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .text-right { text-align: right; }
+
+    .th-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .done-mark {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    /* Minimal Reference (flat, no card box) */
+    details.ref-details {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      word-break: keep-all;
+    }
+
+    details.ref-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ref-body {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: keep-all;
+    }
+
+    /* Build Checker: Compact Character Selector Bar */
+    .char-selector-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .char-selector-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .char-selector-bar:hover,
+    .char-selector-bar:focus-visible {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .char-selector-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .char-selector-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .char-selector-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .char-selector-cue {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Status Dot (3-step dot for selector bar & bottom sheet) */
+    .status-dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-dot.is-empty { background: var(--dot-empty); }
+    .status-dot.tier-red { background: var(--tier-red); }
+    .status-dot.tier-orange { background: var(--tier-orange); }
+    .status-dot.tier-yellow { background: var(--tier-yellow); }
+    .status-dot.tier-green { background: var(--tier-green); }
+
+    /* Bottom Sheet Overlay & Panel */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--sheet-backdrop);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .sheet-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-overlay[hidden] {
+      display: none !important;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      height: 78vh;
+      max-height: 80vh;
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--sheet-border);
+      border-left: 1px solid var(--sheet-border);
+      border-right: 1px solid var(--sheet-border);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (max-width: 520px) {
+      .sheet {
+        border-left: 0;
+        border-right: 0;
+      }
+    }
+
+    .sheet-overlay.is-open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet.is-dragging {
+      transition: none;
+    }
+
+    .sheet-drag-area {
+      flex: 0 0 auto;
+      padding: 10px 18px 6px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .sheet-drag-area:active {
+      cursor: grabbing;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--sheet-handle);
+      margin: 0 auto 10px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 18px 18px;
+    }
+
+    .build-search {
+      flex: 0 0 auto;
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .build-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .build-search:focus {
+      border-color: var(--gold);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+
+    .sheet-filters {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+    }
+
+    .filter-pill,
+    .preset-pill {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 0 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .filter-pill:hover,
+    .preset-pill:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active,
+    .preset-pill.active {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .filter-pill.active::after,
+    .preset-pill.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .sheet-legend {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-sep {
+      opacity: 0.45;
+      user-select: none;
+    }
+
+    .char-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 6px;
+      align-content: start;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (max-width: 359px) {
+      .char-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .char-item {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      min-width: 0;
+      padding: 9px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .char-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .char-item.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-weight: 700;
+      box-shadow: inset 2px 0 0 var(--gold);
+    }
+
+    .char-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    #buildHeroTitle {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      word-break: keep-all;
+    }
+
+    .char-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .btn-mini {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      color: var(--gold);
+    }
+
+    .build-preset-wrap {
+      margin-bottom: 14px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .build-preset-wrap[hidden] {
+      display: none !important;
+    }
+
+    .build-er-note {
+      grid-column: 1 / -1;
+      padding: 4px 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      word-break: keep-all;
+    }
+
+    /* Pure Healer Crit Exclude Toggle Switch */
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch[hidden] {
+      display: none !important;
+    }
+
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      border: 1px solid var(--border);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .toggle-input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(15px);
+      background: var(--gold);
+    }
+
+    .toggle-input:focus-visible + .toggle-track {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Stat Comparison (flat bars, plain colored delta text) */
+    .stat-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stat-compare-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stat-compare-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-compare-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-compare-vals {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .stat-compare-vals strong {
+      color: var(--text-primary);
+      font-size: 13.5px;
+    }
+
+    .delta-badge {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .delta-tier-red { color: var(--tier-red); }
+    .delta-tier-orange { color: var(--tier-orange); }
+    .delta-tier-yellow { color: var(--tier-yellow); }
+    .delta-tier-green { color: var(--tier-green); }
+    .delta-empty { color: var(--text-muted); }
+    .delta-opt { color: var(--cyan); }
+
+    .stat-compare-row .progress-track {
+      margin-bottom: 0;
+    }
+
+    /* Setting Guide (clean editorial typography, zero chip boxes!) */
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      word-break: keep-all;
+    }
+
+    .guide-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .guide-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .guide-content {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      word-break: keep-all;
+    }
+
+    .guide-chip {
+      display: inline;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: keep-all;
+    }
+
+    .guide-chip small {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-size: 11.5px;
+    }
+
+    .guide-chip.highlight {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .guide-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 6px;
+      word-break: keep-all;
+    }
+
+    .guide-list .pill-row {
+      gap: 4px 12px;
+    }
+
+    .guide-arrow {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .guide-mode-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-right: 4px;
+    }
+
+    .guide-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .guide-text .guide-chip {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    .guide-notes {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: keep-all;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-icon" src="assets/brand-logo.webp" width="32" height="32" alt="" decoding="async" />
+        <div class="brand-title">명조 튜닝 계산기</div>
+        <span class="brand-tag">시안</span>
+      </div>
+      <div class="topbar-tabs" role="tablist" aria-label="기능 선택">
+        <button id="tabGacha" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panelGacha">튜닝 확률</button>
+        <button id="tabBuild" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panelBuild">육성 체크</button>
+      </div>
+      <div class="topbar-actions">
+        <button id="resetBtn" class="icon-btn" type="button" title="입력값 초기화" aria-label="입력값 초기화">↺</button>
+        <button id="themeToggle" class="icon-btn" type="button" title="테마 전환" aria-label="테마 전환">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="panelGacha" class="tab-panel" role="tabpanel" aria-labelledby="tabGacha">
+    <div class="layout">
+      <!-- Left: Inputs -->
+      <section class="stack-col" aria-label="입력">
+        <div class="card">
+          <div class="currency-grid">
+            <label class="currency-tile" title="달빛 (별의 소리 1:1 환산)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/lunite.webp" width="28" height="28" alt="달빛" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">달빛</span>
+                <input id="lunite" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="0" />
+              </span>
+            </label>
+
+            <label class="currency-tile" title="별의 소리 (160 = 1뽑)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/astrite.webp" width="28" height="28" alt="별의 소리" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">별의 소리</span>
+                <input id="astrite" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="16000" />
+              </span>
+            </label>
+
+            <label class="currency-tile" title="금빛 파도의 무늬 (캐릭터 전용)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/radiant-tide.webp" width="28" height="28" alt="금빛 파도의 무늬" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">금빛 무늬</span>
+                <input id="radiantTides" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="10" />
+              </span>
+            </label>
+
+            <label class="currency-tile" title="울린 조수의 무늬 (무기 전용)">
+              <span class="currency-icon-wrap">
+                <img class="currency-icon" src="assets/forging-tide.webp" width="28" height="28" alt="울린 조수의 무늬" decoding="async" />
+              </span>
+              <span class="currency-body">
+                <span class="currency-name">울린 무늬</span>
+                <input id="forgingTides" class="currency-input" type="number" inputmode="numeric" min="0" step="1" value="0" />
+              </span>
+            </label>
+          </div>
+
+          <div class="summary-strip">
+            <div class="mini-stat" title="달빛+별의 소리 공용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/astrite.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">공용</span>
+              </span>
+              <span id="statSharedPulls" class="mini-val cyan-text">0</span>
+            </div>
+            <div class="mini-stat" title="캐릭터 최대 가용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">캐릭</span>
+              </span>
+              <span id="statCharMax" class="mini-val gold-text">0</span>
+            </div>
+            <div class="mini-stat" title="무기 최대 가용 뽑기">
+              <span class="mini-stat-left">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span class="mini-label">무기</span>
+              </span>
+              <span id="statWeaponMax" class="mini-val cyan-text">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="banner-list">
+            <div class="banner-row">
+              <div class="banner-top">
+                <span class="banner-name">
+                  <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                  캐릭터
+                </span>
+              </div>
+              <div class="banner-controls">
+                <label class="compact-field">
+                  <span class="compact-label">스택</span>
+                  <input id="charPity" class="box-input" type="number" inputmode="numeric" min="0" max="79" step="1" value="0" />
+                </label>
+                <div class="compact-field">
+                  <span class="compact-label">천장</span>
+                  <div class="segmented" role="group" aria-label="캐릭터 천장 상태">
+                    <button id="btnHalfPity" type="button" class="active">반천</button>
+                    <button id="btnGuaranteed" type="button">확정</button>
+                  </div>
+                </div>
+                <label class="compact-field">
+                  <span class="compact-label">목표</span>
+                  <select id="targetChar" class="box-select" aria-label="목표 캐릭터">
+                    <option value="0">0개</option>
+                    <option value="1" selected>1개</option>
+                    <option value="2">2개</option>
+                    <option value="3">3개</option>
+                    <option value="4">4개</option>
+                    <option value="5">5개</option>
+                    <option value="6">6개</option>
+                    <option value="7">7개</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="banner-row">
+              <div class="banner-top">
+                <span class="banner-name">
+                  <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                  무기
+                </span>
+              </div>
+              <div class="banner-controls">
+                <label class="compact-field">
+                  <span class="compact-label">스택</span>
+                  <input id="weaponPity" class="box-input" type="number" inputmode="numeric" min="0" max="79" step="1" value="0" />
+                </label>
+                <div class="compact-field">
+                  <span class="compact-label">천장</span>
+                  <div class="pill-fixed">100% 확정</div>
+                </div>
+                <label class="compact-field">
+                  <span class="compact-label">목표</span>
+                  <select id="targetWeapon" class="box-select" aria-label="목표 무기">
+                    <option value="0">0개</option>
+                    <option value="1" selected>1개</option>
+                    <option value="2">2개</option>
+                    <option value="3">3개</option>
+                    <option value="4">4개</option>
+                    <option value="5">5개</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Results -->
+      <section class="stack-col" aria-label="결과">
+        <div class="card hero-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" stroke-width="10"></circle>
+              <circle id="heroRing" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="10"
+                stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+            </svg>
+            <div class="ring-center">
+              <div id="heroPct" class="ring-pct">0.0%</div>
+            </div>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-top-row">
+              <span id="statusBadge" class="status-badge status-even">-</span>
+              <span id="targetSummary" class="target-pill">캐릭터 1개 · 무기 1개</span>
+            </div>
+            <div class="hero-chips">
+              <span class="res-chip" title="공용 뽑기 (잔여 별의 소리)">
+                <img class="mini-icon" src="assets/astrite.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipShared">0뽑</span>
+                <small id="chipRem"></small>
+              </span>
+              <span class="res-chip" title="금빛 파도의 무늬">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipRadiant">0</span>
+              </span>
+              <span class="res-chip" title="울린 조수의 무늬">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                <span id="chipForging">0</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="breakdown-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <img class="mini-icon" src="assets/radiant-tide.webp" width="18" height="18" alt="" decoding="async" />
+                캐릭터
+              </h2>
+              <span id="charTargetLabel" class="sub-tag">1개</span>
+            </div>
+            <div class="sub-metric">
+              <span id="charProbText" class="big-num gold-text">0.0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="charBar" class="progress-fill" style="width: 0%; background: var(--gold);"></div>
+            </div>
+            <div class="stat-line">
+              <span>평균 <strong id="charExpText">0.0뽑</strong></span>
+              <span>공용 <strong id="charExtraExpText">0.0뽑</strong></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">
+                <img class="mini-icon" src="assets/forging-tide.webp" width="18" height="18" alt="" decoding="async" />
+                무기
+              </h2>
+              <span id="weaponTargetLabel" class="sub-tag">1개</span>
+            </div>
+            <div class="sub-metric">
+              <span id="weaponProbText" class="big-num cyan-text">0.0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="weaponBar" class="progress-fill" style="width: 0%; background: var(--cyan);"></div>
+            </div>
+            <div class="stat-line">
+              <span>평균 <strong id="weaponExpText">0.0뽑</strong></span>
+              <span>공용 <strong id="weaponExtraExpText">0.0뽑</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="subview-tabs" role="tablist" aria-label="확률 상세 보기 전환">
+            <button id="btnViewChart" class="subview-btn" type="button" role="tab" aria-selected="true" aria-controls="gachaViewChart">누적 확률</button>
+            <button id="btnViewMilestones" class="subview-btn" type="button" role="tab" aria-selected="false" aria-controls="gachaViewMilestones">목표별 필요 재화</button>
+          </div>
+          <div id="gachaViewChart" class="subview-panel" role="tabpanel" aria-labelledby="btnViewChart">
+            <div class="chart-box" id="chartBox">
+              <svg id="cdfChart" class="chart-svg" viewBox="0 0 680 220" role="img" aria-label="누적 달성 확률 그래프"></svg>
+              <div id="chartTooltip" class="chart-tooltip"></div>
+            </div>
+          </div>
+          <div id="gachaViewMilestones" class="subview-panel" role="tabpanel" aria-labelledby="btnViewMilestones" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>확률</th>
+                  <th class="text-right">공용</th>
+                  <th class="text-right">추가</th>
+                  <th class="text-right" title="추가 필요 별의 소리">
+                    <span class="th-icon">
+                      <img class="mini-icon" src="assets/astrite.webp" width="16" height="16" alt="별의 소리" decoding="async" />
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="milestoneBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <details class="ref-details">
+          <summary>확률 기준 (66~80 소프트 천장)</summary>
+          <div class="ref-body">
+            <div>1~65: 0.8% · 66~70: +4% · 71~75: +8% · 76~79: +9% · 80: 100%</div>
+            <div>캐릭터 50/50(실패 시 확정) · 무기 100% 확정 · <a href="https://wutheringwaves.kurogames.com/en/main/news/detail/5830" target="_blank" rel="noopener noreferrer">공지 #5830</a></div>
+          </div>
+        </details>
+      </section>
+    </div>
+    </div>
+
+    <div id="panelBuild" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild" hidden>
+      <div class="layout">
+        <!-- Left: Compact Character Selector Bar & Stat Inputs -->
+        <section class="stack-col" aria-label="캐릭터 선택 및 스탯 입력">
+          <div class="card">
+            <div class="char-selector-row">
+              <button id="charSelectorBtn" class="char-selector-bar" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="charPickerSheet">
+                <span class="char-selector-main">
+                  <span id="buildCharDot" class="status-dot is-empty" aria-hidden="true"></span>
+                  <span id="buildCharName" class="char-selector-name">캐릭터</span>
+                  <span id="buildCharMeta" class="char-selector-meta">-</span>
+                </span>
+                <span class="char-selector-cue" aria-hidden="true">변경 ▾</span>
+              </button>
+              <button id="buildClearCharBtn" class="btn-mini" type="button">초기화</button>
+            </div>
+            <div id="buildPresetWrap" class="build-preset-wrap" hidden>
+              <div id="buildPresetList" class="pill-row" role="group" aria-label="세팅 프리셋"></div>
+            </div>
+            <div id="buildStatInputs" class="currency-grid"></div>
+          </div>
+        </section>
+
+        <!-- Right: Summary, Comparison & Guide -->
+        <section class="stack-col" aria-label="육성 체크 결과">
+          <div class="card hero-card">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border-strong)" stroke-width="10"></circle>
+                <circle id="buildHeroRing" cx="60" cy="60" r="52" fill="none" stroke="var(--gold)" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+              </svg>
+              <div class="ring-center">
+                <div id="buildHeroPct" class="ring-pct">-</div>
+              </div>
+            </div>
+            <div class="hero-meta">
+              <div class="hero-top-row">
+                <span id="buildHeroTitle" class="target-pill">-</span>
+              </div>
+              <div id="buildHeroChips" class="hero-chips"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head card-head-center">
+              <h2 class="card-title">스탯별 비교</h2>
+              <label id="buildExcludeCritWrap" class="toggle-switch" hidden>
+                <span class="toggle-label">크리 제외</span>
+                <input id="buildExcludeCritToggle" class="toggle-input" type="checkbox" role="switch" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div id="buildStatBars" class="stat-compare-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">세팅 가이드</h2>
+            </div>
+            <div id="buildGuide" class="guide-list"></div>
+          </div>
+
+          <details class="ref-details">
+            <summary>기준 출처 (이정도면 잘키웠다표 · 2026-12-26)</summary>
+            <div class="ref-body">
+              <div><a href="https://arca.live/w/wutheringwaves/%EC%9D%B4%EC%A0%95%EB%8F%84%EB%A9%B4%20%EC%9E%98%ED%82%A4%EC%9B%A0%EB%8B%A4%ED%91%9C" target="_blank" rel="noopener noreferrer">이정도면 잘키웠다표 위키</a> · <a href="https://arca.live/b/wutheringwaves/107387981" target="_blank" rel="noopener noreferrer">에코 세팅글</a> · <a href="https://arca.live/b/wutheringwaves/150383775" target="_blank" rel="noopener noreferrer">이잘키표 보는 법</a></div>
+              <div>라이선스: CC BY-SA 4.0 · 입력 스탯은 브라우저에 자동 저장됩니다.</div>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Character Picker Bottom Sheet -->
+  <div id="charPickerOverlay" class="sheet-overlay" hidden aria-hidden="true">
+    <div id="charPickerSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="charPickerTitle">
+      <div id="charPickerDragArea" class="sheet-drag-area">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <h2 id="charPickerTitle" class="sheet-title">캐릭터 선택</h2>
+          <button id="charPickerCloseBtn" class="icon-btn" type="button" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <input id="buildSearch" class="build-search" type="search" placeholder="캐릭터 검색" autocomplete="off" />
+        <div id="buildElemFilters" class="pill-row sheet-filters" role="group" aria-label="속성 필터"></div>
+        <div class="sheet-legend" aria-label="육성 상태 범례">
+          <span class="legend-item"><span class="status-dot tier-green" aria-hidden="true"></span>완료</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-yellow" aria-hidden="true"></span>진행중</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-red" aria-hidden="true"></span>부족</span>
+        </div>
+        <div id="buildCharGrid" class="char-grid" role="listbox" aria-label="캐릭터 목록"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/character-benchmarks.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'wuwa_convene_v1';
+      const THEME_KEY = 'wuwa_convene_theme';
+
+      const DEFAULTS = {
+        lunite: 0,
+        astrite: 16000,
+        radiantTides: 10,
+        forgingTides: 0,
+        charPity: 0,
+        isGuaranteed: false,
+        weaponPity: 0,
+        targetChar: 1,
+        targetWeapon: 1
+      };
+
+      function getFiveStarRate(pullNumber) {
+        if (pullNumber <= 65) return 0.008;
+        if (pullNumber <= 70) return 0.008 + 0.04 * (pullNumber - 65);
+        if (pullNumber <= 75) return 0.208 + 0.08 * (pullNumber - 70);
+        if (pullNumber <= 79) return 0.608 + 0.09 * (pullNumber - 75);
+        return 1.0;
+      }
+
+      function singleFiveStarPMF(startPity) {
+        const pity = Math.max(0, Math.min(79, Math.floor(startPity)));
+        const maxSteps = 80 - pity;
+        const pmf = new Float64Array(maxSteps + 1);
+        let survival = 1.0;
+        for (let k = 1; k <= maxSteps; k++) {
+          const rate = Math.min(1.0, getFiveStarRate(pity + k));
+          pmf[k] = survival * rate;
+          survival *= (1.0 - rate);
+        }
+        return pmf;
+      }
+
+      function convolve(a, b) {
+        const res = new Float64Array(a.length + b.length - 1);
+        for (let i = 0; i < a.length; i++) {
+          const ai = a[i];
+          if (ai === 0) continue;
+          for (let j = 0; j < b.length; j++) {
+            res[i + j] += ai * b[j];
+          }
+        }
+        return res;
+      }
+
+      function weaponTargetPMF(count, startPity) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = singleFiveStarPMF(startPity);
+        const fresh = singleFiveStarPMF(0);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, fresh);
+        }
+        return pmf;
+      }
+
+      function charOneCopyPMF(startPity, isGuaranteed) {
+        const first = singleFiveStarPMF(startPity);
+        if (isGuaranteed) return first;
+        const second = convolve(first, singleFiveStarPMF(0));
+        const res = new Float64Array(second.length);
+        for (let i = 0; i < first.length; i++) res[i] += 0.5 * first[i];
+        for (let i = 0; i < second.length; i++) res[i] += 0.5 * second[i];
+        return res;
+      }
+
+      function charTargetPMF(count, startPity, isGuaranteed) {
+        if (count <= 0) return Float64Array.from([1.0]);
+        let pmf = charOneCopyPMF(startPity, isGuaranteed);
+        if (count === 1) return pmf;
+        const freshCopy = charOneCopyPMF(0, false);
+        for (let i = 1; i < count; i++) {
+          pmf = convolve(pmf, freshCopy);
+        }
+        return pmf;
+      }
+
+      function collapseByFreePulls(pmf, freePulls) {
+        const maxExtra = Math.max(0, pmf.length - 1 - freePulls);
+        const out = new Float64Array(maxExtra + 1);
+        for (let x = 0; x < pmf.length; x++) {
+          const ex = Math.max(0, x - freePulls);
+          out[ex] += pmf[x];
+        }
+        return out;
+      }
+
+      function sumUpTo(pmf, k) {
+        const limit = Math.min(k, pmf.length - 1);
+        let s = 0;
+        for (let i = 0; i <= limit; i++) s += pmf[i];
+        return Math.min(1.0, Math.max(0.0, s));
+      }
+
+      function expectedValue(pmf) {
+        let e = 0;
+        for (let i = 0; i < pmf.length; i++) e += i * pmf[i];
+        return e;
+      }
+
+      function lastNonZeroIndex(pmf) {
+        for (let i = pmf.length - 1; i >= 0; i--) {
+          if (pmf[i] > 0) return i;
+        }
+        return 0;
+      }
+
+      function compute(state) {
+        const totalAstriteEq = state.lunite + state.astrite;
+        const sharedPulls = Math.floor(totalAstriteEq / 160);
+        const remainderAstrite = totalAstriteEq % 160;
+
+        const cPMF = charTargetPMF(state.targetChar, state.charPity, state.isGuaranteed);
+        const wPMF = weaponTargetPMF(state.targetWeapon, state.weaponPity);
+
+        const extraCharPMF = collapseByFreePulls(cPMF, state.radiantTides);
+        const extraWeaponPMF = collapseByFreePulls(wPMF, state.forgingTides);
+        const combinedPMF = convolve(extraCharPMF, extraWeaponPMF);
+
+        const totalMaxPulls = lastNonZeroIndex(combinedPMF);
+        const charMaxPulls = lastNonZeroIndex(extraCharPMF);
+        const weaponMaxPulls = lastNonZeroIndex(extraWeaponPMF);
+
+        const cdf = new Float64Array(combinedPMF.length);
+        let acc = 0;
+        for (let i = 0; i < combinedPMF.length; i++) {
+          acc += combinedPMF[i];
+          cdf[i] = Math.min(1.0, acc);
+        }
+
+        return {
+          sharedPulls,
+          remainderAstrite,
+          totalProb: sumUpTo(combinedPMF, sharedPulls),
+          charProb: sumUpTo(extraCharPMF, sharedPulls),
+          weaponProb: sumUpTo(extraWeaponPMF, sharedPulls),
+          totalMaxPulls,
+          charMaxPulls,
+          weaponMaxPulls,
+          totalCertain: sharedPulls >= totalMaxPulls,
+          charCertain: sharedPulls >= charMaxPulls,
+          weaponCertain: sharedPulls >= weaponMaxPulls,
+          charExp: expectedValue(cPMF),
+          charExtraExp: expectedValue(extraCharPMF),
+          weaponExp: expectedValue(wPMF),
+          weaponExtraExp: expectedValue(extraWeaponPMF),
+          cdf
+        };
+      }
+
+      const els = {
+        lunite: document.getElementById('lunite'),
+        astrite: document.getElementById('astrite'),
+        radiantTides: document.getElementById('radiantTides'),
+        forgingTides: document.getElementById('forgingTides'),
+        charPity: document.getElementById('charPity'),
+        weaponPity: document.getElementById('weaponPity'),
+        targetChar: document.getElementById('targetChar'),
+        targetWeapon: document.getElementById('targetWeapon'),
+        btnHalfPity: document.getElementById('btnHalfPity'),
+        btnGuaranteed: document.getElementById('btnGuaranteed'),
+        resetBtn: document.getElementById('resetBtn'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon'),
+        statSharedPulls: document.getElementById('statSharedPulls'),
+        statCharMax: document.getElementById('statCharMax'),
+        statWeaponMax: document.getElementById('statWeaponMax'),
+        heroRing: document.getElementById('heroRing'),
+        heroPct: document.getElementById('heroPct'),
+        statusBadge: document.getElementById('statusBadge'),
+        targetSummary: document.getElementById('targetSummary'),
+        chipShared: document.getElementById('chipShared'),
+        chipRem: document.getElementById('chipRem'),
+        chipRadiant: document.getElementById('chipRadiant'),
+        chipForging: document.getElementById('chipForging'),
+        charProbText: document.getElementById('charProbText'),
+        charTargetLabel: document.getElementById('charTargetLabel'),
+        charBar: document.getElementById('charBar'),
+        charExpText: document.getElementById('charExpText'),
+        charExtraExpText: document.getElementById('charExtraExpText'),
+        weaponProbText: document.getElementById('weaponProbText'),
+        weaponTargetLabel: document.getElementById('weaponTargetLabel'),
+        weaponBar: document.getElementById('weaponBar'),
+        weaponExpText: document.getElementById('weaponExpText'),
+        weaponExtraExpText: document.getElementById('weaponExtraExpText'),
+        cdfChart: document.getElementById('cdfChart'),
+        chartBox: document.getElementById('chartBox'),
+        chartTooltip: document.getElementById('chartTooltip'),
+        milestoneBody: document.getElementById('milestoneBody')
+      };
+
+      let state = Object.assign({}, DEFAULTS);
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = Object.assign({}, DEFAULTS, JSON.parse(raw));
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function clampInt(val, min, max) {
+        const n = Math.floor(Number(val) || 0);
+        if (n < min) return min;
+        if (max !== undefined && n > max) return max;
+        return n;
+      }
+
+      function syncInputsFromState() {
+        els.lunite.value = state.lunite;
+        els.astrite.value = state.astrite;
+        els.radiantTides.value = state.radiantTides;
+        els.forgingTides.value = state.forgingTides;
+        els.charPity.value = state.charPity;
+        els.weaponPity.value = state.weaponPity;
+        els.targetChar.value = String(state.targetChar);
+        els.targetWeapon.value = String(state.targetWeapon);
+        els.btnHalfPity.classList.toggle('active', !state.isGuaranteed);
+        els.btnGuaranteed.classList.toggle('active', state.isGuaranteed);
+      }
+
+      function readInputsToState() {
+        state.lunite = clampInt(els.lunite.value, 0);
+        state.astrite = clampInt(els.astrite.value, 0);
+        state.radiantTides = clampInt(els.radiantTides.value, 0);
+        state.forgingTides = clampInt(els.forgingTides.value, 0);
+        state.charPity = clampInt(els.charPity.value, 0, 79);
+        state.weaponPity = clampInt(els.weaponPity.value, 0, 79);
+        state.targetChar = clampInt(els.targetChar.value, 0, 7);
+        state.targetWeapon = clampInt(els.targetWeapon.value, 0, 5);
+      }
+
+      function formatPct(p, isCertain = false) {
+        if (isCertain) return '100.0%';
+        const pct = p * 100;
+        if (pct >= 99.95) return '>99.9%';
+        if (pct > 0 && pct < 0.05) return '<0.1%';
+        return pct.toFixed(1) + '%';
+      }
+
+      function getStatusInfo(p) {
+        const pct = p * 100;
+        if (pct >= 85) return { text: '안정', cls: 'status-safe', color: 'var(--success)' };
+        if (pct >= 65) return { text: '유력', cls: 'status-likely', color: 'var(--cyan)' };
+        if (pct >= 40) return { text: '반반', cls: 'status-even', color: 'var(--warn)' };
+        if (pct >= 15) return { text: '운 필요', cls: 'status-lucky', color: 'var(--gold)' };
+        return { text: '부족', cls: 'status-low', color: 'var(--danger)' };
+      }
+
+      function formatTargetCount(n) {
+        return `${n.toLocaleString()}개`;
+      }
+
+      function formatDecimalPulls(v) {
+        return `${v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}뽑`;
+      }
+
+      function renderChart(res) {
+        const svg = els.cdfChart;
+        const W = 680;
+        const H = 220;
+        const pad = { top: 14, right: 16, bottom: 28, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxPulls = Math.max(10, res.cdf.length - 1, res.sharedPulls + 10);
+        const xScale = (x) => pad.left + (x / maxPulls) * plotW;
+        const yScale = (y) => pad.top + (1 - y) * plotH;
+
+        let pathD = '';
+        let areaD = `M ${xScale(0).toFixed(2)} ${yScale(0).toFixed(2)}`;
+        const step = Math.max(1, Math.floor(maxPulls / 180));
+
+        for (let x = 0; x <= maxPulls; x += step) {
+          const idx = Math.min(x, res.cdf.length - 1);
+          const px = xScale(x).toFixed(2);
+          const py = yScale(res.cdf[idx]).toFixed(2);
+          pathD += (x === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
+          areaD += ` L ${px} ${py}`;
+        }
+        if (maxPulls % step !== 0) {
+          const idx = Math.min(maxPulls, res.cdf.length - 1);
+          const px = xScale(maxPulls).toFixed(2);
+          const py = yScale(res.cdf[idx]).toFixed(2);
+          pathD += ` L ${px} ${py}`;
+          areaD += ` L ${px} ${py}`;
+        }
+        areaD += ` L ${xScale(maxPulls).toFixed(2)} ${yScale(0).toFixed(2)} Z`;
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1.0].map((v) => {
+          const y = yScale(v).toFixed(2);
+          return `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1" />
+                  <text x="${pad.left - 8}" y="${Number(y) + 4}" text-anchor="end" fill="var(--chart-axis)" font-size="11">${Math.round(v * 100)}%</text>`;
+        }).join('');
+
+        const xTicksCount = 5;
+        const xTicks = Array.from({ length: xTicksCount + 1 }, (_, i) => {
+          const v = Math.round((maxPulls / xTicksCount) * i);
+          const x = xScale(v).toFixed(2);
+          return `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="var(--chart-axis)" font-size="11">${v.toLocaleString()}</text>`;
+        }).join('');
+
+        const curX = xScale(res.sharedPulls).toFixed(2);
+        const curY = yScale(res.totalProb).toFixed(2);
+
+        svg.innerHTML = `
+          ${gridLines}
+          ${xTicks}
+          <path d="${areaD}" fill="var(--chart-area)" />
+          <path d="${pathD}" fill="none" stroke="var(--chart-line)" stroke-width="2.5" stroke-linejoin="round" />
+          <line x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${H - pad.bottom}" stroke="var(--chart-marker)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <circle cx="${curX}" cy="${curY}" r="5" fill="var(--chart-marker)" stroke="var(--bg-canvas)" stroke-width="2" />
+          <line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${H - pad.bottom}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" />
+          <circle id="hoverDot" cx="0" cy="0" r="4.5" fill="var(--chart-marker)" stroke="var(--bg-canvas)" stroke-width="2" opacity="0" />
+          <rect id="hoverZone" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        `;
+
+        const hoverZone = svg.querySelector('#hoverZone');
+        const hoverLine = svg.querySelector('#hoverLine');
+        const hoverDot = svg.querySelector('#hoverDot');
+
+        function handleMove(clientX, clientY) {
+          const rect = svg.getBoundingClientRect();
+          const scaleX = W / rect.width;
+          const svgX = (clientX - rect.left) * scaleX;
+          const ratio = Math.max(0, Math.min(1, (svgX - pad.left) / plotW));
+          const pulls = Math.round(ratio * maxPulls);
+          const idx = Math.min(pulls, res.cdf.length - 1);
+          const prob = res.cdf[idx];
+
+          const hx = xScale(pulls);
+          const hy = yScale(prob);
+          hoverLine.setAttribute('x1', hx);
+          hoverLine.setAttribute('x2', hx);
+          hoverLine.setAttribute('opacity', '1');
+          hoverDot.setAttribute('cx', hx);
+          hoverDot.setAttribute('cy', hy);
+          hoverDot.setAttribute('opacity', '1');
+
+          const tip = els.chartTooltip;
+          tip.innerHTML = `<strong>${pulls.toLocaleString()}뽑</strong> · <strong>${formatPct(prob, pulls >= res.totalMaxPulls)}</strong>`;
+          tip.style.opacity = '1';
+          const boxRect = els.chartBox.getBoundingClientRect();
+          const left = Math.min(boxRect.width - 120, Math.max(8, clientX - boxRect.left + 10));
+          const top = Math.max(6, clientY - boxRect.top - 36);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        }
+
+        hoverZone.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+        hoverZone.addEventListener('touchmove', (e) => {
+          if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        hoverZone.addEventListener('mouseleave', () => {
+          hoverLine.setAttribute('opacity', '0');
+          hoverDot.setAttribute('opacity', '0');
+          els.chartTooltip.style.opacity = '0';
+        });
+      }
+
+      function renderMilestones(res) {
+        const targets = [0.5, 0.75, 0.8, 0.9, 0.99, 1.0];
+        els.milestoneBody.innerHTML = targets.map((t) => {
+          let reqPulls = res.totalMaxPulls;
+          if (t < 1.0) {
+            for (let i = 0; i <= res.totalMaxPulls; i++) {
+              if (res.cdf[i] >= t - 1e-12) {
+                reqPulls = i;
+                break;
+              }
+            }
+          }
+          const addPulls = Math.max(0, reqPulls - res.sharedPulls);
+          const addAstrite = addPulls > 0 ? Math.max(0, addPulls * 160 - res.remainderAstrite) : 0;
+          const done = addPulls === 0;
+          return `
+            <tr>
+              <td><strong>${Math.round(t * 100)}%</strong></td>
+              <td class="text-right">${reqPulls.toLocaleString()}뽑</td>
+              <td class="text-right">${done ? '<span class="done-mark">✓</span>' : '+' + addPulls.toLocaleString()}</td>
+              <td class="text-right">${done ? '<span class="done-mark">0</span>' : addAstrite.toLocaleString()}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function render() {
+        const res = compute(state);
+
+        els.statSharedPulls.textContent = res.sharedPulls.toLocaleString();
+        els.statCharMax.textContent = (res.sharedPulls + state.radiantTides).toLocaleString();
+        els.statWeaponMax.textContent = (res.sharedPulls + state.forgingTides).toLocaleString();
+
+        const circumference = 2 * Math.PI * 52;
+        const offset = circumference * (1 - res.totalProb);
+        const st = getStatusInfo(res.totalProb);
+
+        els.heroRing.style.strokeDashoffset = offset.toFixed(2);
+        els.heroRing.style.stroke = st.color;
+        els.heroPct.textContent = formatPct(res.totalProb, res.totalCertain);
+        els.statusBadge.textContent = st.text;
+        els.statusBadge.className = `status-badge ${st.cls}`;
+
+        const parts = [];
+        if (state.targetChar > 0) parts.push(`캐릭터 ${formatTargetCount(state.targetChar)}`);
+        if (state.targetWeapon > 0) parts.push(`무기 ${formatTargetCount(state.targetWeapon)}`);
+        els.targetSummary.textContent = parts.length ? parts.join(' · ') : '목표 없음';
+
+        els.chipShared.textContent = `${res.sharedPulls.toLocaleString()}뽑`;
+        els.chipRem.textContent = res.remainderAstrite > 0 ? `+${res.remainderAstrite.toLocaleString()}` : '';
+        els.chipRadiant.textContent = state.radiantTides.toLocaleString();
+        els.chipForging.textContent = state.forgingTides.toLocaleString();
+
+        els.charProbText.textContent = formatPct(res.charProb, res.charCertain);
+        els.charTargetLabel.textContent = formatTargetCount(state.targetChar);
+        els.charBar.style.width = `${(res.charProb * 100).toFixed(2)}%`;
+        els.charExpText.textContent = formatDecimalPulls(res.charExp);
+        els.charExtraExpText.textContent = formatDecimalPulls(res.charExtraExp);
+
+        els.weaponProbText.textContent = formatPct(res.weaponProb, res.weaponCertain);
+        els.weaponTargetLabel.textContent = formatTargetCount(state.targetWeapon);
+        els.weaponBar.style.width = `${(res.weaponProb * 100).toFixed(2)}%`;
+        els.weaponExpText.textContent = formatDecimalPulls(res.weaponExp);
+        els.weaponExtraExpText.textContent = formatDecimalPulls(res.weaponExtraExp);
+
+        renderChart(res);
+        renderMilestones(res);
+      }
+
+      function updateThemeButton() {
+        const isLight = document.documentElement.dataset.theme === 'light';
+        els.themeIcon.textContent = isLight ? '🌙' : '☀️';
+        els.themeToggle.title = isLight ? '다크 모드' : '라이트 모드';
+        els.themeToggle.setAttribute('aria-label', isLight ? '다크 모드로 전환' : '라이트 모드로 전환');
+      }
+
+      els.themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+        updateThemeButton();
+      });
+
+      ['lunite', 'astrite', 'radiantTides', 'forgingTides', 'charPity', 'weaponPity', 'targetChar', 'targetWeapon'].forEach((id) => {
+        els[id].addEventListener('input', () => {
+          readInputsToState();
+          saveState();
+          render();
+        });
+        els[id].addEventListener('change', () => {
+          readInputsToState();
+          syncInputsFromState();
+          saveState();
+          render();
+        });
+      });
+
+      els.btnHalfPity.addEventListener('click', () => {
+        state.isGuaranteed = false;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      els.btnGuaranteed.addEventListener('click', () => {
+        state.isGuaranteed = true;
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      const ACTIVE_TAB_KEY = 'wuwa_active_tab';
+      const GACHA_SUBVIEW_KEY = 'wuwa_gacha_subview';
+      const BUILD_STORAGE_KEY = 'wuwa_builds_v1';
+      const PURE_HEALER_EXCLUDE_CRIT_KEY = 'wuwa_pure_healer_exclude_crit';
+      const tabGacha = document.getElementById('tabGacha');
+      const tabBuild = document.getElementById('tabBuild');
+      const panelGacha = document.getElementById('panelGacha');
+      const panelBuild = document.getElementById('panelBuild');
+      const btnViewChart = document.getElementById('btnViewChart');
+      const btnViewMilestones = document.getElementById('btnViewMilestones');
+      const gachaViewChart = document.getElementById('gachaViewChart');
+      const gachaViewMilestones = document.getElementById('gachaViewMilestones');
+      let activeTab = 'gacha';
+
+      function setGachaSubview(view) {
+        const isMilestones = view === 'milestones';
+        btnViewChart.setAttribute('aria-selected', String(!isMilestones));
+        btnViewMilestones.setAttribute('aria-selected', String(isMilestones));
+        gachaViewChart.hidden = isMilestones;
+        gachaViewMilestones.hidden = !isMilestones;
+        try {
+          localStorage.setItem(GACHA_SUBVIEW_KEY, isMilestones ? 'milestones' : 'chart');
+        } catch (e) {}
+      }
+
+      btnViewChart.addEventListener('click', () => setGachaSubview('chart'));
+      btnViewMilestones.addEventListener('click', () => setGachaSubview('milestones'));
+
+      function setActiveTab(tab) {
+        activeTab = tab === 'build' ? 'build' : 'gacha';
+        const isBuild = activeTab === 'build';
+        tabGacha.setAttribute('aria-selected', String(!isBuild));
+        tabBuild.setAttribute('aria-selected', String(isBuild));
+        panelGacha.hidden = isBuild;
+        panelBuild.hidden = !isBuild;
+        if (!isBuild && sheetOpen) {
+          closeCharPicker(false);
+        }
+        const resetLabel = isBuild ? '현재 캐릭터 스탯 초기화' : '입력값 초기화';
+        els.resetBtn.title = resetLabel;
+        els.resetBtn.setAttribute('aria-label', resetLabel);
+        try {
+          localStorage.setItem(ACTIVE_TAB_KEY, activeTab);
+        } catch (e) {}
+      }
+
+      tabGacha.addEventListener('click', () => setActiveTab('gacha'));
+      tabBuild.addEventListener('click', () => setActiveTab('build'));
+
+      // --- Character Build Checker ---
+      const benchmarkData = window.WUWA_BENCHMARKS || { meta: { elements: [] }, characters: [] };
+      const buildChars = benchmarkData.characters || [];
+      const buildCharMap = Object.create(null);
+      buildChars.forEach((c) => { buildCharMap[c.id] = c; });
+
+      function getPureHealerIds() {
+        const list = window.PURE_HEALER_IDS
+          || (window.WUWA_BENCHMARKS && window.WUWA_BENCHMARKS.meta && window.WUWA_BENCHMARKS.meta.pureHealerIds)
+          || [];
+        return Array.isArray(list) ? list : [];
+      }
+
+      function isPureHealer(charId) {
+        return getPureHealerIds().includes(charId);
+      }
+
+      const buildEls = {
+        selectorBtn: document.getElementById('charSelectorBtn'),
+        charDot: document.getElementById('buildCharDot'),
+        charName: document.getElementById('buildCharName'),
+        charMeta: document.getElementById('buildCharMeta'),
+        clearCharBtn: document.getElementById('buildClearCharBtn'),
+        presetWrap: document.getElementById('buildPresetWrap'),
+        presetList: document.getElementById('buildPresetList'),
+        statInputs: document.getElementById('buildStatInputs'),
+        heroRing: document.getElementById('buildHeroRing'),
+        heroPct: document.getElementById('buildHeroPct'),
+        heroTitle: document.getElementById('buildHeroTitle'),
+        heroChips: document.getElementById('buildHeroChips'),
+        excludeCritWrap: document.getElementById('buildExcludeCritWrap'),
+        excludeCritToggle: document.getElementById('buildExcludeCritToggle'),
+        statBars: document.getElementById('buildStatBars'),
+        guide: document.getElementById('buildGuide'),
+        sheetOverlay: document.getElementById('charPickerOverlay'),
+        sheet: document.getElementById('charPickerSheet'),
+        sheetDragArea: document.getElementById('charPickerDragArea'),
+        sheetCloseBtn: document.getElementById('charPickerCloseBtn'),
+        search: document.getElementById('buildSearch'),
+        elemFilters: document.getElementById('buildElemFilters'),
+        charGrid: document.getElementById('buildCharGrid')
+      };
+
+      const STAT_KEYS = ['atk', 'hp', 'def', 'critRate', 'critDmg', 'er'];
+      const STAT_META = {
+        atk: { label: '공격력', unit: '', step: '1', inputmode: 'numeric' },
+        hp: { label: '체력', unit: '', step: '1', inputmode: 'numeric' },
+        def: { label: '방어력', unit: '', step: '1', inputmode: 'numeric' },
+        critRate: { label: '크확', unit: '%', step: '0.1', inputmode: 'decimal' },
+        critDmg: { label: '크피', unit: '%', step: '0.1', inputmode: 'decimal' },
+        er: { label: '공효', unit: '%', step: '0.1', inputmode: 'decimal' }
+      };
+
+      let buildState = {
+        selectedId: buildChars[0] ? buildChars[0].id : '',
+        selectedElement: '전체',
+        records: {}
+      };
+      let buildSearchQuery = '';
+      let pureHealerExcludeCrit = false;
+      let sheetOpen = false;
+      let sheetCloseTimer = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function loadPureHealerExcludeCrit() {
+        try {
+          pureHealerExcludeCrit = localStorage.getItem(PURE_HEALER_EXCLUDE_CRIT_KEY) === 'true';
+        } catch (e) {
+          pureHealerExcludeCrit = false;
+        }
+      }
+
+      function savePureHealerExcludeCrit() {
+        try {
+          localStorage.setItem(PURE_HEALER_EXCLUDE_CRIT_KEY, String(pureHealerExcludeCrit));
+        } catch (e) {}
+      }
+
+      function loadBuildState() {
+        try {
+          const raw = localStorage.getItem(BUILD_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.selectedId && buildCharMap[parsed.selectedId]) {
+                buildState.selectedId = parsed.selectedId;
+              }
+              if (typeof parsed.selectedElement === 'string') {
+                buildState.selectedElement = parsed.selectedElement;
+              }
+              if (parsed.records && typeof parsed.records === 'object') {
+                buildState.records = parsed.records;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveBuildState() {
+        try {
+          localStorage.setItem(BUILD_STORAGE_KEY, JSON.stringify(buildState));
+        } catch (e) {}
+      }
+
+      function emptyRecord(presetIdx) {
+        return { presetIdx: presetIdx || 0, atk: null, hp: null, def: null, critRate: null, critDmg: null, er: null };
+      }
+
+      function getRecord(charId) {
+        const rec = buildState.records[charId];
+        if (!rec || typeof rec !== 'object') return emptyRecord(0);
+        return rec;
+      }
+
+      function ensureRecord(charId) {
+        if (!buildState.records[charId] || typeof buildState.records[charId] !== 'object') {
+          buildState.records[charId] = emptyRecord(0);
+        }
+        return buildState.records[charId];
+      }
+
+      function hasSavedStats(charId) {
+        const rec = buildState.records[charId];
+        if (!rec) return false;
+        return STAT_KEYS.some((k) => typeof rec[k] === 'number' && Number.isFinite(rec[k]));
+      }
+
+      function getPreset(char) {
+        const rec = getRecord(char.id);
+        const idx = Math.max(0, Math.min(char.presets.length - 1, Math.floor(Number(rec.presetIdx) || 0)));
+        return { preset: char.presets[idx], idx };
+      }
+
+      function shouldExcludeCritForChar(char) {
+        return pureHealerExcludeCrit && !!char && isPureHealer(char.id);
+      }
+
+      function getBenchmarkFields(char, preset) {
+        const excludeCrit = shouldExcludeCritForChar(char);
+        const fields = [];
+        for (const k of ['atk', 'hp', 'def', 'critRate', 'critDmg']) {
+          if (excludeCrit && (k === 'critRate' || k === 'critDmg')) continue;
+          if (typeof preset[k] === 'number') {
+            fields.push({ key: k, target: preset[k], required: true, er: null });
+          }
+        }
+        if (preset.er && ((preset.er.min !== null && preset.er.min > 0) || preset.er.note === '유효옵')) {
+          const isOptional = preset.er.min === null && preset.er.note === '유효옵';
+          fields.push({ key: 'er', target: preset.er.min, required: !isOptional, er: preset.er });
+        }
+        return fields;
+      }
+
+      function evaluateChar(char) {
+        const { preset, idx } = getPreset(char);
+        const rec = getRecord(char.id);
+        const fields = getBenchmarkFields(char, preset);
+        let requiredTotal = 0;
+        let requiredEntered = 0;
+        let passed = 0;
+        let ratioSum = 0;
+
+        const rows = fields.map((f) => {
+          const rawVal = rec[f.key];
+          const val = (typeof rawVal === 'number' && Number.isFinite(rawVal)) ? rawVal : null;
+          let status = 'empty';
+          let ratio = 0;
+          let delta = null;
+
+          if (f.required) {
+            requiredTotal++;
+            if (val !== null) {
+              requiredEntered++;
+              delta = val - f.target;
+              status = val >= f.target ? 'pass' : 'miss';
+              if (status === 'pass') passed++;
+              ratio = f.target > 0 ? Math.min(1, Math.max(0, val / f.target)) : 1;
+              ratioSum += ratio;
+            }
+          } else {
+            status = 'opt';
+            ratio = val !== null && val > 0 ? 1 : 0;
+          }
+
+          return { key: f.key, target: f.target, required: f.required, er: f.er, val, status, ratio, delta };
+        });
+
+        const avgPct = requiredEntered > 0 ? (ratioSum / requiredTotal) * 100 : null;
+        let tier = 'none';
+        if (requiredEntered > 0) {
+          if (passed === requiredTotal && requiredTotal > 0) tier = 'green';
+          else if (avgPct >= 85) tier = 'yellow';
+          else if (avgPct >= 65) tier = 'orange';
+          else tier = 'red';
+        }
+
+        return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, tier };
+      }
+
+      // 4-tier evaluation mapped to 3-step dot indicator (완료 / 진행중 / 부족)
+      function getThreeStepDotClass(tier) {
+        if (tier === 'green') return 'tier-green';
+        if (tier === 'yellow' || tier === 'orange') return 'tier-yellow';
+        if (tier === 'red') return 'tier-red';
+        return 'is-empty';
+      }
+
+      function formatStatValue(key, val) {
+        if (val === null || val === undefined) return '-';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          return Math.round(val).toLocaleString();
+        }
+        const formatted = Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
+        return `${formatted}%`;
+      }
+
+      function formatTargetLabel(row) {
+        if (!row.required) return '유효옵';
+        if (row.key === 'er' && row.er) {
+          let label = `${row.er.min}%`;
+          if (row.er.recommended && row.er.recommended > row.er.min) {
+            label = `${row.er.min}~${row.er.recommended}%`;
+          }
+          if (row.er.max) {
+            label += ` (최대 ${row.er.max}%)`;
+          }
+          return label;
+        }
+        return formatStatValue(row.key, row.target);
+      }
+
+      function formatDelta(key, delta) {
+        const sign = delta >= 0 ? '+' : '';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          const rounded = Math.round(delta);
+          return `${rounded >= 0 ? '✓ +' : ''}${rounded.toLocaleString()}`;
+        }
+        const rounded = Math.round(delta * 10) / 10;
+        const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+        return `${rounded >= 0 ? '✓ ' + sign : ''}${text}%`;
+      }
+
+      function formatPlaceholder(key, target) {
+        if (target === null || target === undefined) return '-';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          return Math.round(target).toLocaleString();
+        }
+        return String(target);
+      }
+
+      // --- Bottom Sheet Controls ---
+      function openCharPicker() {
+        if (sheetCloseTimer) {
+          clearTimeout(sheetCloseTimer);
+          sheetCloseTimer = null;
+        }
+        sheetOpen = true;
+        renderBuildFilters();
+        renderBuildCharGrid();
+        buildEls.sheetOverlay.hidden = false;
+        buildEls.sheetOverlay.setAttribute('aria-hidden', 'false');
+        buildEls.selectorBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        buildEls.sheet.style.transform = '';
+        void buildEls.sheetOverlay.offsetHeight;
+        buildEls.sheetOverlay.classList.add('is-open');
+
+        const activeItem = buildEls.charGrid.querySelector('.char-item.active');
+        if (activeItem) {
+          activeItem.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function closeCharPicker(restoreFocus) {
+        if (!sheetOpen && buildEls.sheetOverlay.hidden) return;
+        sheetOpen = false;
+        buildEls.sheetOverlay.classList.remove('is-open');
+        buildEls.sheetOverlay.setAttribute('aria-hidden', 'true');
+        buildEls.selectorBtn.setAttribute('aria-expanded', 'false');
+        buildEls.sheet.classList.remove('is-dragging');
+        buildEls.sheet.style.transform = '';
+        document.body.style.overflow = '';
+
+        if (sheetCloseTimer) clearTimeout(sheetCloseTimer);
+        sheetCloseTimer = setTimeout(() => {
+          if (!sheetOpen) {
+            buildEls.sheetOverlay.hidden = true;
+          }
+          sheetCloseTimer = null;
+        }, 240);
+
+        if (restoreFocus) {
+          buildEls.selectorBtn.focus();
+        }
+      }
+
+      buildEls.selectorBtn.addEventListener('click', openCharPicker);
+      buildEls.sheetCloseBtn.addEventListener('click', () => closeCharPicker(true));
+      buildEls.sheetOverlay.addEventListener('click', (e) => {
+        if (e.target === buildEls.sheetOverlay) {
+          closeCharPicker(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sheetOpen) {
+          e.preventDefault();
+          closeCharPicker(true);
+        }
+      });
+
+      // Downward touch drag on handle/header to dismiss sheet
+      let dragStartY = 0;
+      let dragDeltaY = 0;
+      let isSheetDragging = false;
+
+      buildEls.sheetDragArea.addEventListener('touchstart', (e) => {
+        if (!sheetOpen || !e.touches || !e.touches.length) return;
+        if (e.target.closest('button')) return;
+        dragStartY = e.touches[0].clientY;
+        dragDeltaY = 0;
+        isSheetDragging = true;
+        buildEls.sheet.classList.add('is-dragging');
+      }, { passive: true });
+
+      buildEls.sheetDragArea.addEventListener('touchmove', (e) => {
+        if (!isSheetDragging || !e.touches || !e.touches.length) return;
+        dragDeltaY = Math.max(0, e.touches[0].clientY - dragStartY);
+        buildEls.sheet.style.transform = `translateY(${dragDeltaY}px)`;
+      }, { passive: true });
+
+      function endSheetDrag() {
+        if (!isSheetDragging) return;
+        isSheetDragging = false;
+        buildEls.sheet.classList.remove('is-dragging');
+        if (dragDeltaY > 80) {
+          closeCharPicker(false);
+        } else {
+          buildEls.sheet.style.transform = '';
+        }
+        dragDeltaY = 0;
+      }
+
+      buildEls.sheetDragArea.addEventListener('touchend', endSheetDrag);
+      buildEls.sheetDragArea.addEventListener('touchcancel', endSheetDrag);
+
+      function renderBuildFilters() {
+        const savedCount = buildChars.filter((c) => hasSavedStats(c.id)).length;
+        const elements = ['전체'].concat(benchmarkData.meta.elements || [], ['저장됨']);
+        buildEls.elemFilters.innerHTML = elements.map((el) => {
+          const label = el === '저장됨' ? `저장됨 (${savedCount.toLocaleString()})` : el;
+          const active = buildState.selectedElement === el ? ' active' : '';
+          return `<button type="button" class="filter-pill${active}" data-elem="${escapeHtml(el)}">${escapeHtml(label)}</button>`;
+        }).join('');
+
+        buildEls.elemFilters.querySelectorAll('.filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buildState.selectedElement = btn.dataset.elem;
+            saveBuildState();
+            renderBuildFilters();
+            renderBuildCharGrid();
+          });
+        });
+      }
+
+      function renderBuildCharGrid() {
+        const q = buildSearchQuery.trim().toLowerCase();
+        const filtered = buildChars.filter((c) => {
+          if (buildState.selectedElement === '저장됨') {
+            if (!hasSavedStats(c.id)) return false;
+          } else if (buildState.selectedElement !== '전체' && c.element !== buildState.selectedElement) {
+            return false;
+          }
+          if (q && !c.name.toLowerCase().includes(q) && !c.element.toLowerCase().includes(q)) {
+            return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          buildEls.charGrid.innerHTML = '<div class="char-empty">해당하는 캐릭터가 없습니다</div>';
+          return;
+        }
+
+        buildEls.charGrid.innerHTML = filtered.map((c) => {
+          const isActive = c.id === buildState.selectedId;
+          const saved = hasSavedStats(c.id);
+          let dotCls = 'is-empty';
+          if (saved) {
+            const ev = evaluateChar(c);
+            dotCls = getThreeStepDotClass(ev.tier);
+          }
+          return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span class="char-item-name">${escapeHtml(c.name)}</span></button>`;
+        }).join('');
+
+        buildEls.charGrid.querySelectorAll('.char-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            buildState.selectedId = btn.dataset.charId;
+            saveBuildState();
+            if (buildSearchQuery) {
+              buildSearchQuery = '';
+              buildEls.search.value = '';
+            }
+            renderBuildCharGrid();
+            renderBuildSelected();
+            closeCharPicker(true);
+          });
+        });
+      }
+
+      function renderBuildResults(char) {
+        const ev = evaluateChar(char);
+        const circumference = 2 * Math.PI * 52;
+        const pct = ev.avgPct === null ? 0 : ev.avgPct;
+        const offset = circumference * (1 - pct / 100);
+
+        const tierColors = {
+          none: { ring: 'var(--border-strong)', text: 'var(--text-muted)' },
+          red: { ring: 'var(--tier-red)', text: 'var(--tier-red)' },
+          orange: { ring: 'var(--tier-orange)', text: 'var(--tier-orange)' },
+          yellow: { ring: 'var(--tier-yellow)', text: 'var(--tier-yellow)' },
+          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' }
+        };
+        const tc = tierColors[ev.tier] || tierColors.none;
+
+        buildEls.charDot.className = `status-dot ${getThreeStepDotClass(ev.tier)}`;
+
+        buildEls.heroRing.style.strokeDashoffset = offset.toFixed(2);
+        buildEls.heroRing.style.stroke = tc.ring;
+        buildEls.heroPct.textContent = ev.avgPct === null ? '-' : `${ev.avgPct.toFixed(0)}%`;
+        buildEls.heroPct.style.color = tc.text;
+        buildEls.heroTitle.textContent = `${char.name} · ${ev.preset.label}`;
+
+        const chips = [
+          `<span class="res-chip"><small>달성</small> ${ev.passed.toLocaleString()}/${ev.requiredTotal.toLocaleString()}</span>`,
+          `<span class="res-chip"><small>배치</small> ${escapeHtml(ev.preset.layout)}</span>`,
+          `<span class="res-chip"><small>노드</small> ${escapeHtml(char.statNode)}</span>`,
+          `<span class="res-chip"><small>궁통</small> ${char.energyCost.toLocaleString()}</span>`
+        ];
+        buildEls.heroChips.innerHTML = chips.join('');
+
+        buildEls.statBars.innerHTML = ev.rows.map((r) => {
+          const meta = STAT_META[r.key];
+          let badgeHtml = '';
+          let barColor = 'var(--cyan)';
+          if (r.status === 'pass' || r.status === 'miss') {
+            const rowTier = r.status === 'pass'
+              ? 'green'
+              : (r.ratio >= 0.85 ? 'yellow' : (r.ratio >= 0.65 ? 'orange' : 'red'));
+            badgeHtml = `<span class="delta-badge delta-tier-${rowTier}">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
+            barColor = `var(--tier-${rowTier})`;
+          } else if (r.status === 'opt') {
+            badgeHtml = `<span class="delta-badge delta-opt">유효옵</span>`;
+            barColor = 'var(--cyan)';
+          } else {
+            badgeHtml = `<span class="delta-badge delta-empty">-</span>`;
+          }
+          const widthPct = (r.ratio * 100).toFixed(1);
+          const curText = formatStatValue(r.key, r.val);
+          const tgtText = formatTargetLabel(r);
+          return `
+            <div class="stat-compare-row">
+              <div class="stat-compare-top">
+                <span class="stat-compare-name">${escapeHtml(meta.label)}</span>
+                <span class="stat-compare-vals">
+                  <span><strong>${escapeHtml(curText)}</strong> / ${escapeHtml(tgtText)}</span>
+                  ${badgeHtml}
+                </span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: ${widthPct}%; background: ${barColor};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBuildGuide(char) {
+        const arrow = '<span class="guide-arrow" aria-hidden="true">→</span>';
+
+        const weaponFlow = char.weapons.map((w) => {
+          const tag = w.tag ? ` <small>[${escapeHtml(w.tag)}]</small>` : '';
+          return `<span class="guide-chip">${escapeHtml(w.name)}${tag}</span>`;
+        }).join(arrow);
+
+        const echoChips = char.echoSets.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join('<span class="guide-arrow" aria-hidden="true">·</span>')
+          + (char.mainEcho ? `<span class="guide-arrow" aria-hidden="true">·</span><span class="guide-chip highlight">메인: ${escapeHtml(char.mainEcho)}</span>` : '');
+
+        const mainStatsHtml = char.echoMainStats.map((m) => (
+          `<div class="guide-text"><span class="guide-chip">${escapeHtml(m.layout)}</span> ${escapeHtml(m.summary)}</div>`
+        )).join('');
+
+        let skillHtml = '';
+        if (char.skillPriority.some((s) => s.includes(':'))) {
+          skillHtml = char.skillPriority.map((line) => {
+            const sep = line.indexOf(':');
+            if (sep === -1) {
+              return `<div class="guide-flow"><span class="guide-chip">${escapeHtml(line)}</span></div>`;
+            }
+            const mode = line.slice(0, sep).trim();
+            const items = line.slice(sep + 1).replace(/\s*우선\s*$/, '').split(',').map((s) => s.trim()).filter(Boolean);
+            return `<div class="guide-flow"><span class="guide-mode-tag">${escapeHtml(mode)}</span>${items.map((item) => `<span class="guide-chip">${escapeHtml(item)}</span>`).join(arrow)}</div>`;
+          }).join('');
+        } else {
+          const skillFlow = char.skillPriority.map((s) => `<span class="guide-chip">${escapeHtml(s)}</span>`).join(arrow);
+          skillHtml = `<div class="guide-flow">${skillFlow}</div>`;
+        }
+
+        const notesHtml = char.notes && char.notes.length
+          ? `<div class="guide-row">
+               <div class="guide-label">참고</div>
+               <div class="guide-content">
+                 <ul class="guide-notes">${char.notes.map((n) => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+               </div>
+             </div>`
+          : '';
+
+        buildEls.guide.innerHTML = `
+          <div class="guide-row">
+            <div class="guide-label">무기</div>
+            <div class="guide-content"><div class="guide-flow">${weaponFlow}</div></div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">에코</div>
+            <div class="guide-content"><div class="pill-row">${echoChips}</div></div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">주옵</div>
+            <div class="guide-content">${mainStatsHtml}</div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-label">스킬</div>
+            <div class="guide-content">${skillHtml}</div>
+          </div>
+          ${notesHtml}
+        `;
+      }
+
+      function renderBuildSelected() {
+        const char = buildCharMap[buildState.selectedId] || buildChars[0];
+        if (!char) return;
+        buildState.selectedId = char.id;
+        const { preset, idx } = getPreset(char);
+        const rec = getRecord(char.id);
+
+        buildEls.charName.textContent = char.name;
+        buildEls.charMeta.textContent = `${char.element} · ${char.position}`;
+
+        const showExcludeCrit = isPureHealer(char.id);
+        buildEls.excludeCritWrap.hidden = !showExcludeCrit;
+        buildEls.excludeCritToggle.checked = pureHealerExcludeCrit;
+
+        if (char.presets.length > 1) {
+          buildEls.presetWrap.hidden = false;
+          buildEls.presetList.innerHTML = char.presets.map((p, i) => (
+            `<button type="button" class="preset-pill${i === idx ? ' active' : ''}" data-preset-idx="${i}">${escapeHtml(p.label)}</button>`
+          )).join('');
+          buildEls.presetList.querySelectorAll('.preset-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const targetRec = ensureRecord(char.id);
+              targetRec.presetIdx = Number(btn.dataset.presetIdx) || 0;
+              saveBuildState();
+              renderBuildSelected();
+              renderBuildCharGrid();
+            });
+          });
+        } else {
+          buildEls.presetWrap.hidden = true;
+          buildEls.presetList.innerHTML = '';
+        }
+
+        const fields = getBenchmarkFields(char, preset);
+        let inputsHtml = fields.map((f) => {
+          const meta = STAT_META[f.key];
+          const val = (typeof rec[f.key] === 'number' && Number.isFinite(rec[f.key])) ? String(rec[f.key]) : '';
+          const placeholder = formatPlaceholder(f.key, f.target);
+          return `
+            <label class="currency-tile">
+              <span class="currency-body">
+                <span class="currency-name">${escapeHtml(meta.label)}${meta.unit ? ` (${meta.unit})` : ''}</span>
+                <input class="currency-input build-stat-input" type="number" inputmode="${meta.inputmode}" min="0" step="${meta.step}" data-stat-key="${f.key}" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(val)}" />
+              </span>
+            </label>
+          `;
+        }).join('');
+
+        if (char.energyCost === 0) {
+          inputsHtml += `<div class="build-er-note">공효 불필요 (궁통 0)</div>`;
+        }
+
+        buildEls.statInputs.innerHTML = inputsHtml;
+        buildEls.statInputs.querySelectorAll('.build-stat-input').forEach((input) => {
+          input.addEventListener('input', () => {
+            const key = input.dataset.statKey;
+            const raw = input.value.trim();
+            const targetRec = ensureRecord(char.id);
+            if (raw === '') {
+              targetRec[key] = null;
+            } else {
+              const n = Number(raw);
+              targetRec[key] = Number.isFinite(n) && n >= 0 ? n : null;
+            }
+            saveBuildState();
+            renderBuildResults(char);
+            renderBuildFilters();
+            renderBuildCharGrid();
+          });
+        });
+
+        renderBuildResults(char);
+        renderBuildGuide(char);
+      }
+
+      function clearSelectedCharStats() {
+        const char = buildCharMap[buildState.selectedId];
+        if (!char) return;
+        const { idx } = getPreset(char);
+        delete buildState.records[char.id];
+        if (idx > 0) {
+          buildState.records[char.id] = emptyRecord(idx);
+        }
+        saveBuildState();
+        renderBuildFilters();
+        renderBuildCharGrid();
+        renderBuildSelected();
+      }
+
+      buildEls.search.addEventListener('input', () => {
+        buildSearchQuery = buildEls.search.value;
+        renderBuildCharGrid();
+      });
+
+      buildEls.excludeCritToggle.addEventListener('change', () => {
+        pureHealerExcludeCrit = buildEls.excludeCritToggle.checked;
+        savePureHealerExcludeCrit();
+        renderBuildSelected();
+        renderBuildFilters();
+        renderBuildCharGrid();
+      });
+
+      buildEls.clearCharBtn.addEventListener('click', clearSelectedCharStats);
+
+      els.resetBtn.addEventListener('click', () => {
+        if (activeTab === 'build') {
+          clearSelectedCharStats();
+          return;
+        }
+        state = Object.assign({}, DEFAULTS);
+        syncInputsFromState();
+        saveState();
+        render();
+      });
+
+      loadState();
+      syncInputsFromState();
+      updateThemeButton();
+      render();
+
+      loadPureHealerExcludeCrit();
+      loadBuildState();
+      renderBuildFilters();
+      renderBuildCharGrid();
+      renderBuildSelected();
+
+      try {
+        setGachaSubview(localStorage.getItem(GACHA_SUBVIEW_KEY) || 'chart');
+      } catch (e) {
+        setGachaSubview('chart');
+      }
+
+      try {
+        setActiveTab(localStorage.getItem(ACTIVE_TAB_KEY) || 'gacha');
+      } catch (e) {
+        setActiveTab('gacha');
+      }
+    })();
+  </script>
+</body>
+</html>

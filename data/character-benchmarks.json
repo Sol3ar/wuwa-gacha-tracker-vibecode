@@ -6,6 +6,7 @@
     "license": "CC BY-SA 4.0",
     "characterCount": 48,
     "elements": ["기류", "용융", "응결", "전도", "인멸", "회절"],
+    "pureHealerIds": ["shorekeeper", "verina", "monie", "susu", "lily"],
     "referenceLinks": [
       {
         "label": "자세한 에코 세팅글",
@@ -39,7 +40,8 @@
     "mainEcho": "위키에서 특정 메인 에코를 명시한 경우의 이름 (미지정 시 null)",
     "echoMainStats": "에코 코스트 배치(layout)별 권장 주옵션 요약(summary)",
     "skillPriority": "스킬 강화 우선순위 배열",
-    "notes": "체크 시 참고할 돌파/파티/각주 조건"
+    "notes": "체크 시 참고할 돌파/파티/각주 조건",
+    "pureHealerIds": "크리 요구치 제외 토글이 노출되는 퓨어 힐러 ID 목록 (meta.pureHealerIds)"
   },
   "characters": [
     {
