@@ -1,5 +1,6 @@
-# Local verification & build outputs
+# Local verification, handoff notes & build outputs
 verify_math.mjs
+PROJECT_CONTEXT.md
 android-app/build/
 android-app/dist/
 android-app/*.jks

@@ -30,9 +30,16 @@
       --track-bg: rgba(255, 255, 255, 0.12);
       --border: rgba(255, 255, 255, 0.12);
       --border-strong: rgba(255, 255, 255, 0.28);
+      --input-bg: #141416;
+      --input-border: rgba(255, 255, 255, 0.10);
+      --sheet-backdrop: rgba(0, 0, 0, 0.72);
+      --sheet-bg: #0c0c0e;
+      --sheet-border: rgba(255, 255, 255, 0.14);
+      --sheet-handle: rgba(255, 255, 255, 0.24);
+      --dot-empty: rgba(255, 255, 255, 0.12);
       --text-primary: #ffffff;
-      --text-secondary: #b5b5b5;
-      --text-muted: #707070;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
       --gold: #facc15;
       --gold-soft: rgba(250, 204, 21, 0.12);
       --gold-border: rgba(250, 204, 21, 0.45);
@@ -42,11 +49,11 @@
       --warn: #fde047;
       --danger: #f87171;
       --tier-red: #f87171;
-      --tier-orange: #fb923c;
       --tier-yellow: #facc15;
       --tier-green: #4ade80;
+      --tier-blue: #60a5fa;
       --chart-grid: rgba(255, 255, 255, 0.09);
-      --chart-axis: #858585;
+      --chart-axis: #a1a1aa;
       --chart-area: rgba(250, 204, 21, 0.12);
       --chart-line: #facc15;
       --chart-marker: #ffffff;
@@ -64,9 +71,16 @@
       --track-bg: rgba(15, 23, 42, 0.10);
       --border: #e2e8f0;
       --border-strong: #94a3b8;
+      --input-bg: #f1f5f9;
+      --input-border: #dce3ef;
+      --sheet-backdrop: rgba(15, 23, 42, 0.45);
+      --sheet-bg: #ffffff;
+      --sheet-border: #e2e8f0;
+      --sheet-handle: rgba(15, 23, 42, 0.18);
+      --dot-empty: rgba(15, 23, 42, 0.12);
       --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
+      --text-secondary: #334155;
+      --text-muted: #52525b;
       --gold: #b47b16;
       --gold-soft: rgba(180, 123, 22, 0.10);
       --gold-border: rgba(180, 123, 22, 0.40);
@@ -76,11 +90,11 @@
       --warn: #d97706;
       --danger: #dc2626;
       --tier-red: #dc2626;
-      --tier-orange: #ea580c;
       --tier-yellow: #ca8a04;
       --tier-green: #16a34a;
+      --tier-blue: #2563eb;
       --chart-grid: rgba(71, 85, 105, 0.12);
-      --chart-axis: #64748b;
+      --chart-axis: #52525b;
       --chart-area: rgba(13, 148, 136, 0.11);
       --chart-line: #0d9488;
       --chart-marker: #b47b16;
@@ -304,6 +318,10 @@
       margin-bottom: 14px;
     }
 
+    .card-head-center {
+      align-items: center;
+    }
+
     .card-title {
       margin: 0;
       font-size: 12.5px;
@@ -315,17 +333,17 @@
       gap: 6px;
     }
 
-    /* Currency Grid (underline inputs, no nested boxes) */
+    /* Currency & Stat Input Grid (subtle distinct editable input surface, zero nested boxes) */
     .currency-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px 18px;
+      gap: 10px 12px;
     }
 
     @media (max-width: 400px) {
       .currency-grid {
         grid-template-columns: 1fr;
-        gap: 14px;
+        gap: 10px;
       }
     }
 
@@ -333,26 +351,29 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 2px 0 8px;
-      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      cursor: text;
       transition: border-color 0.15s ease;
     }
 
     .currency-tile:focus-within {
-      border-bottom-color: var(--gold);
+      border-color: var(--gold);
     }
 
     .currency-icon-wrap {
-      flex: 0 0 32px;
-      width: 32px;
-      height: 32px;
+      flex: 0 0 30px;
+      width: 30px;
+      height: 30px;
       display: grid;
       place-items: center;
     }
 
     .currency-icon {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       object-fit: contain;
       filter: var(--icon-shadow);
     }
@@ -374,20 +395,23 @@
       text-overflow: ellipsis;
     }
 
-    .currency-input {
+    .currency-input,
+    .build-stat-input {
       width: 100%;
       padding: 0;
       border: 0;
       background: transparent;
       color: var(--text-primary);
-      font-size: 17px;
+      font-family: inherit;
+      font-size: 16.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       outline: none;
       -moz-appearance: textfield;
     }
 
-    .currency-input::placeholder {
+    .currency-input::placeholder,
+    .build-stat-input::placeholder {
       color: var(--text-muted);
       opacity: 0.55;
       font-weight: 500;
@@ -395,6 +419,8 @@
 
     .currency-input::-webkit-outer-spin-button,
     .currency-input::-webkit-inner-spin-button,
+    .build-stat-input::-webkit-outer-spin-button,
+    .build-stat-input::-webkit-inner-spin-button,
     input[type="number"].box-input::-webkit-outer-spin-button,
     input[type="number"].box-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
@@ -458,7 +484,7 @@
     .gold-text { color: var(--gold); }
     .cyan-text { color: var(--cyan); }
 
-    /* Banner Controls (flat stacked rows, underline controls) */
+    /* Banner Controls (flat stacked rows, distinct editable inputs vs flat static text) */
     .banner-list {
       display: flex;
       flex-direction: column;
@@ -494,14 +520,14 @@
 
     .banner-controls {
       display: grid;
-      grid-template-columns: 72px 1fr 92px;
-      gap: 14px;
+      grid-template-columns: 76px 1fr 92px;
+      gap: 12px;
       align-items: end;
     }
 
     @media (max-width: 400px) {
       .banner-controls {
-        grid-template-columns: 64px 1fr 84px;
+        grid-template-columns: 68px 1fr 84px;
         gap: 10px;
       }
     }
@@ -509,7 +535,7 @@
     .compact-field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }
 
     .compact-label {
@@ -521,12 +547,11 @@
     input[type="number"].box-input,
     select.box-select {
       width: 100%;
-      height: 34px;
-      padding: 0 2px;
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      background: transparent;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 14px;
@@ -538,6 +563,7 @@
     }
 
     select.box-select {
+      padding: 0 8px;
       cursor: pointer;
     }
 
@@ -548,13 +574,13 @@
 
     input[type="number"].box-input:focus,
     select.box-select:focus {
-      border-bottom-color: var(--gold);
+      border-color: var(--gold);
     }
 
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      height: 34px;
+      height: 36px;
       border-bottom: 1px solid var(--border);
       gap: 8px;
     }
@@ -591,14 +617,18 @@
       background: var(--gold);
     }
 
+    /* Static text indicator (flat, borderless, non-editable) */
     .pill-fixed {
-      height: 34px;
+      height: 36px;
       display: flex;
       align-items: center;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--cyan);
-      border-bottom: 1px solid var(--border);
+      background: transparent;
+      border: 0;
+      padding: 0 2px;
     }
 
     /* Hero (flat on canvas) */
@@ -653,6 +683,7 @@
       flex-direction: column;
       gap: 8px;
       min-width: 0;
+      word-break: keep-all;
     }
 
     .hero-top-row {
@@ -663,6 +694,9 @@
     }
 
     @media (max-width: 520px) {
+      .hero-meta {
+        width: 100%;
+      }
       .hero-top-row,
       .hero-chips {
         justify-content: center;
@@ -685,7 +719,9 @@
     .target-pill {
       font-size: 14px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
+      word-break: keep-all;
     }
 
     .hero-chips {
@@ -703,11 +739,47 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
+      word-break: keep-all;
     }
 
     .res-chip small {
       color: var(--text-muted);
       font-weight: 600;
+    }
+
+    /* 2x2 Grid for Build Hero Meta */
+    #buildHeroChips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 20px;
+      margin-top: 2px;
+      text-align: left;
+    }
+
+    #buildHeroChips .res-chip {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #buildHeroChips .res-chip small {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 520px) {
+      #buildHeroChips {
+        max-width: 300px;
+        margin: 2px auto 0;
+        width: 100%;
+      }
     }
 
     /* Breakdown Split (2 flat columns separated by a hairline) */
@@ -753,6 +825,7 @@
     .sub-tag {
       font-size: 12px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       color: var(--text-muted);
     }
 
@@ -841,6 +914,7 @@
       height: auto;
       display: block;
       overflow: visible;
+      font-variant-numeric: tabular-nums;
     }
 
     .chart-tooltip {
@@ -851,6 +925,7 @@
       border-radius: 6px;
       padding: 5px 8px;
       font-size: 12px;
+      font-variant-numeric: tabular-nums;
       opacity: 0;
       transition: opacity 0.1s ease;
       white-space: nowrap;
@@ -898,6 +973,7 @@
       background: transparent;
       border: 0;
       padding: 0;
+      word-break: keep-all;
     }
 
     details.ref-details summary {
@@ -914,17 +990,200 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      word-break: keep-all;
     }
 
-    /* Build Checker (flat controls, zero nested boxes) */
-    .build-search {
+    /* Build Checker: Compact Character Selector Bar */
+    .char-selector-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .char-selector-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .char-selector-bar:hover,
+    .char-selector-bar:focus-visible {
+      border-color: var(--gold);
+      outline: none;
+    }
+
+    .char-selector-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .char-selector-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .char-selector-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .char-selector-cue {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Status Dot (3-step dot for selector bar & bottom sheet) */
+    .status-dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-dot.is-empty { background: var(--dot-empty); }
+    .status-dot.tier-red { background: var(--tier-red); }
+    .status-dot.tier-yellow { background: var(--tier-yellow); }
+    .status-dot.tier-green { background: var(--tier-green); }
+    .status-dot.tier-blue { background: var(--tier-blue); }
+
+    /* Bottom Sheet Overlay & Panel */
+    .sheet-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--sheet-backdrop);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .sheet-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-overlay[hidden] {
+      display: none !important;
+    }
+
+    .sheet {
       width: 100%;
-      height: 36px;
-      padding: 0 2px;
-      border: 0;
-      border-bottom: 1px solid var(--border);
-      border-radius: 0;
-      background: transparent;
+      max-width: 520px;
+      margin: 0 auto;
+      height: 78vh;
+      max-height: 80vh;
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--sheet-border);
+      border-left: 1px solid var(--sheet-border);
+      border-right: 1px solid var(--sheet-border);
+      border-radius: 18px 18px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (max-width: 520px) {
+      .sheet {
+        border-left: 0;
+        border-right: 0;
+      }
+    }
+
+    .sheet-overlay.is-open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet.is-dragging {
+      transition: none;
+    }
+
+    .sheet-drag-area {
+      flex: 0 0 auto;
+      padding: 10px 18px 6px;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+
+    .sheet-drag-area:active {
+      cursor: grabbing;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--sheet-handle);
+      margin: 0 auto 10px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    .sheet-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 18px 18px;
+    }
+
+    .build-search {
+      flex: 0 0 auto;
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--input-bg);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 13.5px;
@@ -939,13 +1198,18 @@
     }
 
     .build-search:focus {
-      border-bottom-color: var(--gold);
+      border-color: var(--gold);
     }
 
     .pill-row {
       display: flex;
       flex-wrap: wrap;
       gap: 4px 12px;
+    }
+
+    .sheet-filters {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
     }
 
     .filter-pill,
@@ -957,6 +1221,7 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       padding: 4px 0 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -985,17 +1250,43 @@
       background: var(--gold);
     }
 
-    .char-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2px 4px;
-      margin-top: 12px;
-      max-height: 224px;
-      overflow-y: auto;
-      padding-right: 4px;
+    .sheet-legend {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      word-break: keep-all;
     }
 
-    @media (max-width: 400px) {
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-sep {
+      opacity: 0.45;
+      user-select: none;
+    }
+
+    .char-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 6px;
+      align-content: start;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    @media (max-width: 359px) {
       .char-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1004,15 +1295,16 @@
     .char-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      padding: 7px 8px;
+      justify-content: flex-start;
+      gap: 6px;
+      min-width: 0;
+      padding: 9px 8px;
       border: 0;
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
       color: var(--text-secondary);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -1035,44 +1327,23 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      min-width: 0;
     }
-
-    .status-dot {
-      flex: 0 0 6px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-    }
-
-    .status-dot.tier-red { background: var(--tier-red); }
-    .status-dot.tier-orange { background: var(--tier-orange); }
-    .status-dot.tier-yellow { background: var(--tier-yellow); }
-    .status-dot.tier-green { background: var(--tier-green); }
 
     #buildHeroTitle {
       font-size: 16px;
       font-weight: 800;
       color: var(--text-primary);
+      word-break: keep-all;
     }
 
     .char-empty {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 18px 8px;
+      padding: 28px 8px;
       font-size: 12.5px;
       color: var(--text-muted);
-    }
-
-    #buildCharName {
-      font-size: 16px;
-      color: var(--text-primary);
-    }
-
-    .build-meta-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 2px;
+      word-break: keep-all;
     }
 
     .btn-mini {
@@ -1082,9 +1353,10 @@
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
-      padding: 4px 2px;
+      padding: 6px 4px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       transition: color 0.15s ease;
     }
 
@@ -1098,12 +1370,81 @@
       border-bottom: 1px solid var(--border);
     }
 
+    .build-preset-wrap[hidden] {
+      display: none !important;
+    }
+
     .build-er-note {
       grid-column: 1 / -1;
-      padding: 4px 0;
+      padding: 4px 2px;
       font-size: 12px;
       color: var(--text-muted);
       font-weight: 600;
+      word-break: keep-all;
+    }
+
+    /* Pure Healer Crit Exclude Toggle Switch */
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-switch[hidden] {
+      display: none !important;
+    }
+
+    .toggle-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      border: 1px solid var(--border);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .toggle-input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(15px);
+      background: var(--gold);
+    }
+
+    .toggle-input:focus-visible + .toggle-track {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
     }
 
     /* Stat Comparison (flat bars, plain colored delta text) */
@@ -1138,6 +1479,7 @@
       align-items: baseline;
       gap: 10px;
       font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       white-space: nowrap;
     }
@@ -1154,9 +1496,9 @@
     }
 
     .delta-tier-red { color: var(--tier-red); }
-    .delta-tier-orange { color: var(--tier-orange); }
     .delta-tier-yellow { color: var(--tier-yellow); }
     .delta-tier-green { color: var(--tier-green); }
+    .delta-tier-blue { color: var(--tier-blue); }
     .delta-empty { color: var(--text-muted); }
     .delta-opt { color: var(--cyan); }
 
@@ -1169,6 +1511,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      word-break: keep-all;
     }
 
     .guide-row {
@@ -1196,6 +1539,7 @@
       flex-direction: column;
       gap: 5px;
       min-width: 0;
+      word-break: keep-all;
     }
 
     .guide-chip {
@@ -1203,6 +1547,7 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
+      word-break: keep-all;
     }
 
     .guide-chip small {
@@ -1221,6 +1566,7 @@
       flex-wrap: wrap;
       align-items: baseline;
       gap: 4px 6px;
+      word-break: keep-all;
     }
 
     .guide-list .pill-row {
@@ -1245,6 +1591,7 @@
       font-size: 13px;
       color: var(--text-secondary);
       line-height: 1.5;
+      word-break: keep-all;
     }
 
     .guide-text .guide-chip {
@@ -1262,6 +1609,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      word-break: keep-all;
     }
   </style>
 </head>
@@ -1294,7 +1642,7 @@
           <div class="currency-grid">
             <label class="currency-tile" title="달빛 (별의 소리 1:1 환산)">
               <span class="currency-icon-wrap">
-                <img class="currency-icon" src="assets/lunite.webp" width="30" height="30" alt="달빛" decoding="async" />
+                <img class="currency-icon" src="assets/lunite.webp" width="28" height="28" alt="달빛" decoding="async" />
               </span>
               <span class="currency-body">
                 <span class="currency-name">달빛</span>
@@ -1304,7 +1652,7 @@
 
             <label class="currency-tile" title="별의 소리 (160 = 1뽑)">
               <span class="currency-icon-wrap">
-                <img class="currency-icon" src="assets/astrite.webp" width="30" height="30" alt="별의 소리" decoding="async" />
+                <img class="currency-icon" src="assets/astrite.webp" width="28" height="28" alt="별의 소리" decoding="async" />
               </span>
               <span class="currency-body">
                 <span class="currency-name">별의 소리</span>
@@ -1314,7 +1662,7 @@
 
             <label class="currency-tile" title="금빛 파도의 무늬 (캐릭터 전용)">
               <span class="currency-icon-wrap">
-                <img class="currency-icon" src="assets/radiant-tide.webp" width="30" height="30" alt="금빛 파도의 무늬" decoding="async" />
+                <img class="currency-icon" src="assets/radiant-tide.webp" width="28" height="28" alt="금빛 파도의 무늬" decoding="async" />
               </span>
               <span class="currency-body">
                 <span class="currency-name">금빛 무늬</span>
@@ -1324,7 +1672,7 @@
 
             <label class="currency-tile" title="울린 조수의 무늬 (무기 전용)">
               <span class="currency-icon-wrap">
-                <img class="currency-icon" src="assets/forging-tide.webp" width="30" height="30" alt="울린 조수의 무늬" decoding="async" />
+                <img class="currency-icon" src="assets/forging-tide.webp" width="28" height="28" alt="울린 조수의 무늬" decoding="async" />
               </span>
               <span class="currency-body">
                 <span class="currency-name">울린 무늬</span>
@@ -1549,23 +1897,18 @@
 
     <div id="panelBuild" class="tab-panel" role="tabpanel" aria-labelledby="tabBuild" hidden>
       <div class="layout">
-        <!-- Left: Character Picker & Stat Inputs -->
+        <!-- Left: Compact Character Selector Bar & Stat Inputs -->
         <section class="stack-col" aria-label="캐릭터 선택 및 스탯 입력">
           <div class="card">
-            <div class="card-head">
-              <h2 class="card-title">캐릭터 선택</h2>
-            </div>
-            <input id="buildSearch" class="build-search" type="search" placeholder="캐릭터 검색" autocomplete="off" />
-            <div id="buildElemFilters" class="pill-row" role="group" aria-label="속성 필터"></div>
-            <div id="buildCharGrid" class="char-grid" role="listbox" aria-label="캐릭터 목록"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div>
-                <h2 id="buildCharName" class="card-title">캐릭터</h2>
-                <div id="buildCharMeta" class="build-meta-sub">-</div>
-              </div>
+            <div class="char-selector-row">
+              <button id="charSelectorBtn" class="char-selector-bar" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="charPickerSheet">
+                <span class="char-selector-main">
+                  <span id="buildCharDot" class="status-dot is-empty" aria-hidden="true"></span>
+                  <span id="buildCharName" class="char-selector-name">캐릭터</span>
+                  <span id="buildCharMeta" class="char-selector-meta">-</span>
+                </span>
+                <span class="char-selector-cue" aria-hidden="true">변경 ▾</span>
+              </button>
               <button id="buildClearCharBtn" class="btn-mini" type="button">초기화</button>
             </div>
             <div id="buildPresetWrap" class="build-preset-wrap" hidden>
@@ -1597,8 +1940,13 @@
           </div>
 
           <div class="card">
-            <div class="card-head">
+            <div class="card-head card-head-center">
               <h2 class="card-title">스탯별 비교</h2>
+              <label id="buildExcludeCritWrap" class="toggle-switch" hidden>
+                <span class="toggle-label">크리 제외</span>
+                <input id="buildExcludeCritToggle" class="toggle-input" type="checkbox" role="switch" />
+                <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+              </label>
             </div>
             <div id="buildStatBars" class="stat-compare-list"></div>
           </div>
@@ -1621,6 +1969,33 @@
       </div>
     </div>
   </main>
+
+  <!-- Character Picker Bottom Sheet -->
+  <div id="charPickerOverlay" class="sheet-overlay" hidden aria-hidden="true">
+    <div id="charPickerSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="charPickerTitle">
+      <div id="charPickerDragArea" class="sheet-drag-area">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-header">
+          <h2 id="charPickerTitle" class="sheet-title">캐릭터 선택</h2>
+          <button id="charPickerCloseBtn" class="icon-btn" type="button" aria-label="닫기">✕</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <input id="buildSearch" class="build-search" type="search" placeholder="캐릭터 검색" autocomplete="off" />
+        <div id="buildElemFilters" class="pill-row sheet-filters" role="group" aria-label="속성 필터"></div>
+        <div class="sheet-legend" aria-label="육성 상태 범례">
+          <span class="legend-item"><span class="status-dot tier-blue" aria-hidden="true"></span>완료</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-green" aria-hidden="true"></span>양호</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-yellow" aria-hidden="true"></span>육성중</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-red" aria-hidden="true"></span>부족</span>
+        </div>
+        <div id="buildCharGrid" class="char-grid" role="listbox" aria-label="캐릭터 목록"></div>
+      </div>
+    </div>
+  </div>
 
   <script src="data/character-benchmarks.js"></script>
   <script>
@@ -1884,7 +2259,11 @@
       }
 
       function formatTargetCount(n) {
-        return `${n}개`;
+        return `${n.toLocaleString()}개`;
+      }
+
+      function formatDecimalPulls(v) {
+        return `${v.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}뽑`;
       }
 
       function renderChart(res) {
@@ -1929,7 +2308,7 @@
         const xTicks = Array.from({ length: xTicksCount + 1 }, (_, i) => {
           const v = Math.round((maxPulls / xTicksCount) * i);
           const x = xScale(v).toFixed(2);
-          return `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="var(--chart-axis)" font-size="11">${v}</text>`;
+          return `<text x="${x}" y="${H - 8}" text-anchor="middle" fill="var(--chart-axis)" font-size="11">${v.toLocaleString()}</text>`;
         }).join('');
 
         const curX = xScale(res.sharedPulls).toFixed(2);
@@ -1970,7 +2349,7 @@
           hoverDot.setAttribute('opacity', '1');
 
           const tip = els.chartTooltip;
-          tip.innerHTML = `<strong>${pulls}뽑</strong> · <strong>${formatPct(prob, pulls >= res.totalMaxPulls)}</strong>`;
+          tip.innerHTML = `<strong>${pulls.toLocaleString()}뽑</strong> · <strong>${formatPct(prob, pulls >= res.totalMaxPulls)}</strong>`;
           tip.style.opacity = '1';
           const boxRect = els.chartBox.getBoundingClientRect();
           const left = Math.min(boxRect.width - 120, Math.max(8, clientX - boxRect.left + 10));
@@ -2039,21 +2418,21 @@
         els.targetSummary.textContent = parts.length ? parts.join(' · ') : '목표 없음';
 
         els.chipShared.textContent = `${res.sharedPulls.toLocaleString()}뽑`;
-        els.chipRem.textContent = res.remainderAstrite > 0 ? `+${res.remainderAstrite}` : '';
+        els.chipRem.textContent = res.remainderAstrite > 0 ? `+${res.remainderAstrite.toLocaleString()}` : '';
         els.chipRadiant.textContent = state.radiantTides.toLocaleString();
         els.chipForging.textContent = state.forgingTides.toLocaleString();
 
         els.charProbText.textContent = formatPct(res.charProb, res.charCertain);
         els.charTargetLabel.textContent = formatTargetCount(state.targetChar);
         els.charBar.style.width = `${(res.charProb * 100).toFixed(2)}%`;
-        els.charExpText.textContent = `${res.charExp.toFixed(1)}뽑`;
-        els.charExtraExpText.textContent = `${res.charExtraExp.toFixed(1)}뽑`;
+        els.charExpText.textContent = formatDecimalPulls(res.charExp);
+        els.charExtraExpText.textContent = formatDecimalPulls(res.charExtraExp);
 
         els.weaponProbText.textContent = formatPct(res.weaponProb, res.weaponCertain);
         els.weaponTargetLabel.textContent = formatTargetCount(state.targetWeapon);
         els.weaponBar.style.width = `${(res.weaponProb * 100).toFixed(2)}%`;
-        els.weaponExpText.textContent = `${res.weaponExp.toFixed(1)}뽑`;
-        els.weaponExtraExpText.textContent = `${res.weaponExtraExp.toFixed(1)}뽑`;
+        els.weaponExpText.textContent = formatDecimalPulls(res.weaponExp);
+        els.weaponExtraExpText.textContent = formatDecimalPulls(res.weaponExtraExp);
 
         renderChart(res);
         renderMilestones(res);
@@ -2106,6 +2485,7 @@
       const ACTIVE_TAB_KEY = 'wuwa_active_tab';
       const GACHA_SUBVIEW_KEY = 'wuwa_gacha_subview';
       const BUILD_STORAGE_KEY = 'wuwa_builds_v1';
+      const PURE_HEALER_EXCLUDE_CRIT_KEY = 'wuwa_pure_healer_exclude_crit';
       const tabGacha = document.getElementById('tabGacha');
       const tabBuild = document.getElementById('tabBuild');
       const panelGacha = document.getElementById('panelGacha');
@@ -2137,6 +2517,9 @@
         tabBuild.setAttribute('aria-selected', String(isBuild));
         panelGacha.hidden = isBuild;
         panelBuild.hidden = !isBuild;
+        if (!isBuild && sheetOpen) {
+          closeCharPicker(false);
+        }
         const resetLabel = isBuild ? '현재 캐릭터 스탯 초기화' : '입력값 초기화';
         els.resetBtn.title = resetLabel;
         els.resetBtn.setAttribute('aria-label', resetLabel);
@@ -2154,10 +2537,20 @@
       const buildCharMap = Object.create(null);
       buildChars.forEach((c) => { buildCharMap[c.id] = c; });
 
+      function getPureHealerIds() {
+        const list = window.PURE_HEALER_IDS
+          || (window.WUWA_BENCHMARKS && window.WUWA_BENCHMARKS.meta && window.WUWA_BENCHMARKS.meta.pureHealerIds)
+          || [];
+        return Array.isArray(list) ? list : [];
+      }
+
+      function isPureHealer(charId) {
+        return getPureHealerIds().includes(charId);
+      }
+
       const buildEls = {
-        search: document.getElementById('buildSearch'),
-        elemFilters: document.getElementById('buildElemFilters'),
-        charGrid: document.getElementById('buildCharGrid'),
+        selectorBtn: document.getElementById('charSelectorBtn'),
+        charDot: document.getElementById('buildCharDot'),
         charName: document.getElementById('buildCharName'),
         charMeta: document.getElementById('buildCharMeta'),
         clearCharBtn: document.getElementById('buildClearCharBtn'),
@@ -2168,8 +2561,17 @@
         heroPct: document.getElementById('buildHeroPct'),
         heroTitle: document.getElementById('buildHeroTitle'),
         heroChips: document.getElementById('buildHeroChips'),
+        excludeCritWrap: document.getElementById('buildExcludeCritWrap'),
+        excludeCritToggle: document.getElementById('buildExcludeCritToggle'),
         statBars: document.getElementById('buildStatBars'),
-        guide: document.getElementById('buildGuide')
+        guide: document.getElementById('buildGuide'),
+        sheetOverlay: document.getElementById('charPickerOverlay'),
+        sheet: document.getElementById('charPickerSheet'),
+        sheetDragArea: document.getElementById('charPickerDragArea'),
+        sheetCloseBtn: document.getElementById('charPickerCloseBtn'),
+        search: document.getElementById('buildSearch'),
+        elemFilters: document.getElementById('buildElemFilters'),
+        charGrid: document.getElementById('buildCharGrid')
       };
 
       const STAT_KEYS = ['atk', 'hp', 'def', 'critRate', 'critDmg', 'er'];
@@ -2188,6 +2590,9 @@
         records: {}
       };
       let buildSearchQuery = '';
+      let pureHealerExcludeCrit = false;
+      let sheetOpen = false;
+      let sheetCloseTimer = null;
 
       function escapeHtml(str) {
         return String(str)
@@ -2195,6 +2600,20 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      function loadPureHealerExcludeCrit() {
+        try {
+          pureHealerExcludeCrit = localStorage.getItem(PURE_HEALER_EXCLUDE_CRIT_KEY) === 'true';
+        } catch (e) {
+          pureHealerExcludeCrit = false;
+        }
+      }
+
+      function savePureHealerExcludeCrit() {
+        try {
+          localStorage.setItem(PURE_HEALER_EXCLUDE_CRIT_KEY, String(pureHealerExcludeCrit));
+        } catch (e) {}
       }
 
       function loadBuildState() {
@@ -2252,9 +2671,15 @@
         return { preset: char.presets[idx], idx };
       }
 
+      function shouldExcludeCritForChar(char) {
+        return pureHealerExcludeCrit && !!char && isPureHealer(char.id);
+      }
+
       function getBenchmarkFields(char, preset) {
+        const excludeCrit = shouldExcludeCritForChar(char);
         const fields = [];
         for (const k of ['atk', 'hp', 'def', 'critRate', 'critDmg']) {
+          if (excludeCrit && (k === 'critRate' || k === 'critDmg')) continue;
           if (typeof preset[k] === 'number') {
             fields.push({ key: k, target: preset[k], required: true, er: null });
           }
@@ -2303,13 +2728,22 @@
         const avgPct = requiredEntered > 0 ? (ratioSum / requiredTotal) * 100 : null;
         let tier = 'none';
         if (requiredEntered > 0) {
-          if (passed === requiredTotal && requiredTotal > 0) tier = 'green';
-          else if (avgPct >= 85) tier = 'yellow';
-          else if (avgPct >= 65) tier = 'orange';
+          if (passed === requiredTotal && requiredTotal > 0) tier = 'blue';
+          else if (avgPct >= 85) tier = 'green';
+          else if (avgPct >= 65) tier = 'yellow';
           else tier = 'red';
         }
 
         return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, tier };
+      }
+
+      // 4-tier dot indicator (파랑 완료 / 초록 양호 / 노랑 육성중 / 빨강 부족)
+      function getTierDotClass(tier) {
+        if (tier === 'blue') return 'tier-blue';
+        if (tier === 'green') return 'tier-green';
+        if (tier === 'yellow') return 'tier-yellow';
+        if (tier === 'red') return 'tier-red';
+        return 'is-empty';
       }
 
       function formatStatValue(key, val) {
@@ -2347,11 +2781,115 @@
         return `${rounded >= 0 ? '✓ ' + sign : ''}${text}%`;
       }
 
+      function formatPlaceholder(key, target) {
+        if (target === null || target === undefined) return '-';
+        if (key === 'atk' || key === 'hp' || key === 'def') {
+          return Math.round(target).toLocaleString();
+        }
+        return String(target);
+      }
+
+      // --- Bottom Sheet Controls ---
+      function openCharPicker() {
+        if (sheetCloseTimer) {
+          clearTimeout(sheetCloseTimer);
+          sheetCloseTimer = null;
+        }
+        sheetOpen = true;
+        renderBuildFilters();
+        renderBuildCharGrid();
+        buildEls.sheetOverlay.hidden = false;
+        buildEls.sheetOverlay.setAttribute('aria-hidden', 'false');
+        buildEls.selectorBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        buildEls.sheet.style.transform = '';
+        void buildEls.sheetOverlay.offsetHeight;
+        buildEls.sheetOverlay.classList.add('is-open');
+
+        const activeItem = buildEls.charGrid.querySelector('.char-item.active');
+        if (activeItem) {
+          activeItem.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function closeCharPicker(restoreFocus) {
+        if (!sheetOpen && buildEls.sheetOverlay.hidden) return;
+        sheetOpen = false;
+        buildEls.sheetOverlay.classList.remove('is-open');
+        buildEls.sheetOverlay.setAttribute('aria-hidden', 'true');
+        buildEls.selectorBtn.setAttribute('aria-expanded', 'false');
+        buildEls.sheet.classList.remove('is-dragging');
+        buildEls.sheet.style.transform = '';
+        document.body.style.overflow = '';
+
+        if (sheetCloseTimer) clearTimeout(sheetCloseTimer);
+        sheetCloseTimer = setTimeout(() => {
+          if (!sheetOpen) {
+            buildEls.sheetOverlay.hidden = true;
+          }
+          sheetCloseTimer = null;
+        }, 240);
+
+        if (restoreFocus) {
+          buildEls.selectorBtn.focus();
+        }
+      }
+
+      buildEls.selectorBtn.addEventListener('click', openCharPicker);
+      buildEls.sheetCloseBtn.addEventListener('click', () => closeCharPicker(true));
+      buildEls.sheetOverlay.addEventListener('click', (e) => {
+        if (e.target === buildEls.sheetOverlay) {
+          closeCharPicker(true);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sheetOpen) {
+          e.preventDefault();
+          closeCharPicker(true);
+        }
+      });
+
+      // Downward touch drag on handle/header to dismiss sheet
+      let dragStartY = 0;
+      let dragDeltaY = 0;
+      let isSheetDragging = false;
+
+      buildEls.sheetDragArea.addEventListener('touchstart', (e) => {
+        if (!sheetOpen || !e.touches || !e.touches.length) return;
+        if (e.target.closest('button')) return;
+        dragStartY = e.touches[0].clientY;
+        dragDeltaY = 0;
+        isSheetDragging = true;
+        buildEls.sheet.classList.add('is-dragging');
+      }, { passive: true });
+
+      buildEls.sheetDragArea.addEventListener('touchmove', (e) => {
+        if (!isSheetDragging || !e.touches || !e.touches.length) return;
+        dragDeltaY = Math.max(0, e.touches[0].clientY - dragStartY);
+        buildEls.sheet.style.transform = `translateY(${dragDeltaY}px)`;
+      }, { passive: true });
+
+      function endSheetDrag() {
+        if (!isSheetDragging) return;
+        isSheetDragging = false;
+        buildEls.sheet.classList.remove('is-dragging');
+        if (dragDeltaY > 80) {
+          closeCharPicker(false);
+        } else {
+          buildEls.sheet.style.transform = '';
+        }
+        dragDeltaY = 0;
+      }
+
+      buildEls.sheetDragArea.addEventListener('touchend', endSheetDrag);
+      buildEls.sheetDragArea.addEventListener('touchcancel', endSheetDrag);
+
       function renderBuildFilters() {
         const savedCount = buildChars.filter((c) => hasSavedStats(c.id)).length;
-        const elements = ['전체'].concat(benchmarkData.meta.elements || [], [`저장됨`]);
+        const elements = ['전체'].concat(benchmarkData.meta.elements || [], ['저장됨']);
         buildEls.elemFilters.innerHTML = elements.map((el) => {
-          const label = el === '저장됨' ? `저장됨 (${savedCount})` : el;
+          const label = el === '저장됨' ? `저장됨 (${savedCount.toLocaleString()})` : el;
           const active = buildState.selectedElement === el ? ' active' : '';
           return `<button type="button" class="filter-pill${active}" data-elem="${escapeHtml(el)}">${escapeHtml(label)}</button>`;
         }).join('');
@@ -2388,22 +2926,25 @@
         buildEls.charGrid.innerHTML = filtered.map((c) => {
           const isActive = c.id === buildState.selectedId;
           const saved = hasSavedStats(c.id);
-          let dot = '';
+          let dotCls = 'is-empty';
           if (saved) {
             const ev = evaluateChar(c);
-            if (ev.tier !== 'none') {
-              dot = `<span class="status-dot tier-${ev.tier}" aria-hidden="true"></span>`;
-            }
+            dotCls = getTierDotClass(ev.tier);
           }
-          return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="char-item-name">${escapeHtml(c.name)}</span>${dot}</button>`;
+          return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span class="char-item-name">${escapeHtml(c.name)}</span></button>`;
         }).join('');
 
         buildEls.charGrid.querySelectorAll('.char-item').forEach((btn) => {
           btn.addEventListener('click', () => {
             buildState.selectedId = btn.dataset.charId;
             saveBuildState();
+            if (buildSearchQuery) {
+              buildSearchQuery = '';
+              buildEls.search.value = '';
+            }
             renderBuildCharGrid();
             renderBuildSelected();
+            closeCharPicker(true);
           });
         });
       }
@@ -2417,11 +2958,13 @@
         const tierColors = {
           none: { ring: 'var(--border-strong)', text: 'var(--text-muted)' },
           red: { ring: 'var(--tier-red)', text: 'var(--tier-red)' },
-          orange: { ring: 'var(--tier-orange)', text: 'var(--tier-orange)' },
           yellow: { ring: 'var(--tier-yellow)', text: 'var(--tier-yellow)' },
-          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' }
+          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' },
+          blue: { ring: 'var(--tier-blue)', text: 'var(--tier-blue)' }
         };
         const tc = tierColors[ev.tier] || tierColors.none;
+
+        buildEls.charDot.className = `status-dot ${getTierDotClass(ev.tier)}`;
 
         buildEls.heroRing.style.strokeDashoffset = offset.toFixed(2);
         buildEls.heroRing.style.stroke = tc.ring;
@@ -2430,10 +2973,10 @@
         buildEls.heroTitle.textContent = `${char.name} · ${ev.preset.label}`;
 
         const chips = [
-          `<span class="res-chip"><small>달성</small> ${ev.passed}/${ev.requiredTotal}</span>`,
+          `<span class="res-chip"><small>달성</small> ${ev.passed.toLocaleString()}/${ev.requiredTotal.toLocaleString()}</span>`,
           `<span class="res-chip"><small>배치</small> ${escapeHtml(ev.preset.layout)}</span>`,
           `<span class="res-chip"><small>노드</small> ${escapeHtml(char.statNode)}</span>`,
-          `<span class="res-chip"><small>궁통</small> ${char.energyCost}</span>`
+          `<span class="res-chip"><small>궁통</small> ${char.energyCost.toLocaleString()}</span>`
         ];
         buildEls.heroChips.innerHTML = chips.join('');
 
@@ -2443,8 +2986,8 @@
           let barColor = 'var(--cyan)';
           if (r.status === 'pass' || r.status === 'miss') {
             const rowTier = r.status === 'pass'
-              ? 'green'
-              : (r.ratio >= 0.85 ? 'yellow' : (r.ratio >= 0.65 ? 'orange' : 'red'));
+              ? 'blue'
+              : (r.ratio >= 0.85 ? 'green' : (r.ratio >= 0.65 ? 'yellow' : 'red'));
             badgeHtml = `<span class="delta-badge delta-tier-${rowTier}">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
             barColor = `var(--tier-${rowTier})`;
           } else if (r.status === 'opt') {
@@ -2544,6 +3087,10 @@
         buildEls.charName.textContent = char.name;
         buildEls.charMeta.textContent = `${char.element} · ${char.position}`;
 
+        const showExcludeCrit = isPureHealer(char.id);
+        buildEls.excludeCritWrap.hidden = !showExcludeCrit;
+        buildEls.excludeCritToggle.checked = pureHealerExcludeCrit;
+
         if (char.presets.length > 1) {
           buildEls.presetWrap.hidden = false;
           buildEls.presetList.innerHTML = char.presets.map((p, i) => (
@@ -2567,7 +3114,7 @@
         let inputsHtml = fields.map((f) => {
           const meta = STAT_META[f.key];
           const val = (typeof rec[f.key] === 'number' && Number.isFinite(rec[f.key])) ? String(rec[f.key]) : '';
-          const placeholder = f.target !== null ? String(f.target) : '-';
+          const placeholder = formatPlaceholder(f.key, f.target);
           return `
             <label class="currency-tile">
               <span class="currency-body">
@@ -2624,6 +3171,14 @@
         renderBuildCharGrid();
       });
 
+      buildEls.excludeCritToggle.addEventListener('change', () => {
+        pureHealerExcludeCrit = buildEls.excludeCritToggle.checked;
+        savePureHealerExcludeCrit();
+        renderBuildSelected();
+        renderBuildFilters();
+        renderBuildCharGrid();
+      });
+
       buildEls.clearCharBtn.addEventListener('click', clearSelectedCharStats);
 
       els.resetBtn.addEventListener('click', () => {
@@ -2642,6 +3197,7 @@
       updateThemeButton();
       render();
 
+      loadPureHealerExcludeCrit();
       loadBuildState();
       renderBuildFilters();
       renderBuildCharGrid();
