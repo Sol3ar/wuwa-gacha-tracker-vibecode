@@ -38,8 +38,8 @@
       --sheet-handle: rgba(255, 255, 255, 0.24);
       --dot-empty: rgba(255, 255, 255, 0.12);
       --text-primary: #ffffff;
-      --text-secondary: #b5b5b5;
-      --text-muted: #707070;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
       --gold: #facc15;
       --gold-soft: rgba(250, 204, 21, 0.12);
       --gold-border: rgba(250, 204, 21, 0.45);
@@ -49,11 +49,11 @@
       --warn: #fde047;
       --danger: #f87171;
       --tier-red: #f87171;
-      --tier-orange: #fb923c;
       --tier-yellow: #facc15;
       --tier-green: #4ade80;
+      --tier-blue: #60a5fa;
       --chart-grid: rgba(255, 255, 255, 0.09);
-      --chart-axis: #858585;
+      --chart-axis: #a1a1aa;
       --chart-area: rgba(250, 204, 21, 0.12);
       --chart-line: #facc15;
       --chart-marker: #ffffff;
@@ -79,8 +79,8 @@
       --sheet-handle: rgba(15, 23, 42, 0.18);
       --dot-empty: rgba(15, 23, 42, 0.12);
       --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
+      --text-secondary: #334155;
+      --text-muted: #52525b;
       --gold: #b47b16;
       --gold-soft: rgba(180, 123, 22, 0.10);
       --gold-border: rgba(180, 123, 22, 0.40);
@@ -90,11 +90,11 @@
       --warn: #d97706;
       --danger: #dc2626;
       --tier-red: #dc2626;
-      --tier-orange: #ea580c;
       --tier-yellow: #ca8a04;
       --tier-green: #16a34a;
+      --tier-blue: #2563eb;
       --chart-grid: rgba(71, 85, 105, 0.12);
-      --chart-axis: #64748b;
+      --chart-axis: #52525b;
       --chart-area: rgba(13, 148, 136, 0.11);
       --chart-line: #0d9488;
       --chart-marker: #b47b16;
@@ -630,6 +630,8 @@
       height: 36px;
       display: flex;
       align-items: center;
+      justify-content: center;
+      text-align: center;
       font-size: 13px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -1078,9 +1080,9 @@
 
     .status-dot.is-empty { background: var(--dot-empty); }
     .status-dot.tier-red { background: var(--tier-red); }
-    .status-dot.tier-orange { background: var(--tier-orange); }
     .status-dot.tier-yellow { background: var(--tier-yellow); }
     .status-dot.tier-green { background: var(--tier-green); }
+    .status-dot.tier-blue { background: var(--tier-blue); }
 
     /* Bottom Sheet Overlay & Panel */
     .sheet-overlay {
@@ -1504,9 +1506,9 @@
     }
 
     .delta-tier-red { color: var(--tier-red); }
-    .delta-tier-orange { color: var(--tier-orange); }
     .delta-tier-yellow { color: var(--tier-yellow); }
     .delta-tier-green { color: var(--tier-green); }
+    .delta-tier-blue { color: var(--tier-blue); }
     .delta-empty { color: var(--text-muted); }
     .delta-opt { color: var(--cyan); }
 
@@ -1993,9 +1995,11 @@
         <input id="buildSearch" class="build-search" type="search" placeholder="캐릭터 검색" autocomplete="off" />
         <div id="buildElemFilters" class="pill-row sheet-filters" role="group" aria-label="속성 필터"></div>
         <div class="sheet-legend" aria-label="육성 상태 범례">
-          <span class="legend-item"><span class="status-dot tier-green" aria-hidden="true"></span>완료</span>
+          <span class="legend-item"><span class="status-dot tier-blue" aria-hidden="true"></span>완료</span>
           <span class="legend-sep" aria-hidden="true">·</span>
-          <span class="legend-item"><span class="status-dot tier-yellow" aria-hidden="true"></span>진행중</span>
+          <span class="legend-item"><span class="status-dot tier-green" aria-hidden="true"></span>양호</span>
+          <span class="legend-sep" aria-hidden="true">·</span>
+          <span class="legend-item"><span class="status-dot tier-yellow" aria-hidden="true"></span>육성중</span>
           <span class="legend-sep" aria-hidden="true">·</span>
           <span class="legend-item"><span class="status-dot tier-red" aria-hidden="true"></span>부족</span>
         </div>
@@ -2735,19 +2739,20 @@
         const avgPct = requiredEntered > 0 ? (ratioSum / requiredTotal) * 100 : null;
         let tier = 'none';
         if (requiredEntered > 0) {
-          if (passed === requiredTotal && requiredTotal > 0) tier = 'green';
-          else if (avgPct >= 85) tier = 'yellow';
-          else if (avgPct >= 65) tier = 'orange';
+          if (passed === requiredTotal && requiredTotal > 0) tier = 'blue';
+          else if (avgPct >= 85) tier = 'green';
+          else if (avgPct >= 65) tier = 'yellow';
           else tier = 'red';
         }
 
         return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, tier };
       }
 
-      // 4-tier evaluation mapped to 3-step dot indicator (완료 / 진행중 / 부족)
-      function getThreeStepDotClass(tier) {
+      // 4-tier dot indicator (파랑 완료 / 초록 양호 / 노랑 육성중 / 빨강 부족)
+      function getTierDotClass(tier) {
+        if (tier === 'blue') return 'tier-blue';
         if (tier === 'green') return 'tier-green';
-        if (tier === 'yellow' || tier === 'orange') return 'tier-yellow';
+        if (tier === 'yellow') return 'tier-yellow';
         if (tier === 'red') return 'tier-red';
         return 'is-empty';
       }
@@ -2935,7 +2940,7 @@
           let dotCls = 'is-empty';
           if (saved) {
             const ev = evaluateChar(c);
-            dotCls = getThreeStepDotClass(ev.tier);
+            dotCls = getTierDotClass(ev.tier);
           }
           return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span class="char-item-name">${escapeHtml(c.name)}</span></button>`;
         }).join('');
@@ -2964,13 +2969,13 @@
         const tierColors = {
           none: { ring: 'var(--border-strong)', text: 'var(--text-muted)' },
           red: { ring: 'var(--tier-red)', text: 'var(--tier-red)' },
-          orange: { ring: 'var(--tier-orange)', text: 'var(--tier-orange)' },
           yellow: { ring: 'var(--tier-yellow)', text: 'var(--tier-yellow)' },
-          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' }
+          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' },
+          blue: { ring: 'var(--tier-blue)', text: 'var(--tier-blue)' }
         };
         const tc = tierColors[ev.tier] || tierColors.none;
 
-        buildEls.charDot.className = `status-dot ${getThreeStepDotClass(ev.tier)}`;
+        buildEls.charDot.className = `status-dot ${getTierDotClass(ev.tier)}`;
 
         buildEls.heroRing.style.strokeDashoffset = offset.toFixed(2);
         buildEls.heroRing.style.stroke = tc.ring;
@@ -2992,8 +2997,8 @@
           let barColor = 'var(--cyan)';
           if (r.status === 'pass' || r.status === 'miss') {
             const rowTier = r.status === 'pass'
-              ? 'green'
-              : (r.ratio >= 0.85 ? 'yellow' : (r.ratio >= 0.65 ? 'orange' : 'red'));
+              ? 'blue'
+              : (r.ratio >= 0.85 ? 'green' : (r.ratio >= 0.65 ? 'yellow' : 'red'));
             badgeHtml = `<span class="delta-badge delta-tier-${rowTier}">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
             barColor = `var(--tier-${rowTier})`;
           } else if (r.status === 'opt') {
