@@ -41,6 +41,10 @@
       --success: #facc15;
       --warn: #fde047;
       --danger: #f87171;
+      --tier-red: #f87171;
+      --tier-orange: #fb923c;
+      --tier-yellow: #facc15;
+      --tier-green: #4ade80;
       --chart-grid: rgba(255, 255, 255, 0.09);
       --chart-axis: #858585;
       --chart-area: rgba(250, 204, 21, 0.12);
@@ -71,6 +75,10 @@
       --success: #059669;
       --warn: #d97706;
       --danger: #dc2626;
+      --tier-red: #dc2626;
+      --tier-orange: #ea580c;
+      --tier-yellow: #ca8a04;
+      --tier-green: #16a34a;
       --chart-grid: rgba(71, 85, 105, 0.12);
       --chart-axis: #64748b;
       --chart-area: rgba(13, 148, 136, 0.11);
@@ -784,6 +792,51 @@
       color: var(--text-primary);
     }
 
+    .subview-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .subview-btn {
+      position: relative;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 2px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .subview-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .subview-btn[aria-selected="true"] {
+      color: var(--gold);
+    }
+
+    .subview-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .subview-panel[hidden] {
+      display: none !important;
+    }
+
     /* Chart */
     .chart-box {
       position: relative;
@@ -998,12 +1051,15 @@
       border-radius: 50%;
     }
 
-    .status-dot.pass {
-      background: var(--gold);
-    }
+    .status-dot.tier-red { background: var(--tier-red); }
+    .status-dot.tier-orange { background: var(--tier-orange); }
+    .status-dot.tier-yellow { background: var(--tier-yellow); }
+    .status-dot.tier-green { background: var(--tier-green); }
 
-    .status-dot.wip {
-      background: var(--cyan);
+    #buildHeroTitle {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
     }
 
     .char-empty {
@@ -1104,8 +1160,10 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .delta-pass { color: var(--success); }
-    .delta-miss { color: var(--danger); }
+    .delta-tier-red { color: var(--tier-red); }
+    .delta-tier-orange { color: var(--tier-orange); }
+    .delta-tier-yellow { color: var(--tier-yellow); }
+    .delta-tier-green { color: var(--tier-green); }
     .delta-empty { color: var(--text-muted); }
     .delta-opt { color: var(--cyan); }
 
@@ -1457,34 +1515,33 @@
         </div>
 
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">누적 확률</h2>
+          <div class="subview-tabs" role="tablist" aria-label="확률 상세 보기 전환">
+            <button id="btnViewChart" class="subview-btn" type="button" role="tab" aria-selected="true" aria-controls="gachaViewChart">누적 확률</button>
+            <button id="btnViewMilestones" class="subview-btn" type="button" role="tab" aria-selected="false" aria-controls="gachaViewMilestones">목표별 필요 재화</button>
           </div>
-          <div class="chart-box" id="chartBox">
-            <svg id="cdfChart" class="chart-svg" viewBox="0 0 680 220" role="img" aria-label="누적 달성 확률 그래프"></svg>
-            <div id="chartTooltip" class="chart-tooltip"></div>
+          <div id="gachaViewChart" class="subview-panel" role="tabpanel" aria-labelledby="btnViewChart">
+            <div class="chart-box" id="chartBox">
+              <svg id="cdfChart" class="chart-svg" viewBox="0 0 680 220" role="img" aria-label="누적 달성 확률 그래프"></svg>
+              <div id="chartTooltip" class="chart-tooltip"></div>
+            </div>
           </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">목표별 필요 재화</h2>
+          <div id="gachaViewMilestones" class="subview-panel" role="tabpanel" aria-labelledby="btnViewMilestones" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>확률</th>
+                  <th class="text-right">공용</th>
+                  <th class="text-right">추가</th>
+                  <th class="text-right" title="추가 필요 별의 소리">
+                    <span class="th-icon">
+                      <img class="mini-icon" src="assets/astrite.webp" width="16" height="16" alt="별의 소리" decoding="async" />
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="milestoneBody"></tbody>
+            </table>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th>확률</th>
-                <th class="text-right">공용</th>
-                <th class="text-right">추가</th>
-                <th class="text-right" title="추가 필요 별의 소리">
-                  <span class="th-icon">
-                    <img class="mini-icon" src="assets/astrite.webp" width="16" height="16" alt="별의 소리" decoding="async" />
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody id="milestoneBody"></tbody>
-          </table>
         </div>
 
         <details class="ref-details">
@@ -1541,7 +1598,6 @@
             </div>
             <div class="hero-meta">
               <div class="hero-top-row">
-                <span id="buildStatusBadge" class="status-badge status-unentered">미입력</span>
                 <span id="buildHeroTitle" class="target-pill">-</span>
               </div>
               <div id="buildHeroChips" class="hero-chips"></div>
@@ -2056,12 +2112,31 @@
       });
 
       const ACTIVE_TAB_KEY = 'wuwa_active_tab';
+      const GACHA_SUBVIEW_KEY = 'wuwa_gacha_subview';
       const BUILD_STORAGE_KEY = 'wuwa_builds_v1';
       const tabGacha = document.getElementById('tabGacha');
       const tabBuild = document.getElementById('tabBuild');
       const panelGacha = document.getElementById('panelGacha');
       const panelBuild = document.getElementById('panelBuild');
+      const btnViewChart = document.getElementById('btnViewChart');
+      const btnViewMilestones = document.getElementById('btnViewMilestones');
+      const gachaViewChart = document.getElementById('gachaViewChart');
+      const gachaViewMilestones = document.getElementById('gachaViewMilestones');
       let activeTab = 'gacha';
+
+      function setGachaSubview(view) {
+        const isMilestones = view === 'milestones';
+        btnViewChart.setAttribute('aria-selected', String(!isMilestones));
+        btnViewMilestones.setAttribute('aria-selected', String(isMilestones));
+        gachaViewChart.hidden = isMilestones;
+        gachaViewMilestones.hidden = !isMilestones;
+        try {
+          localStorage.setItem(GACHA_SUBVIEW_KEY, isMilestones ? 'milestones' : 'chart');
+        } catch (e) {}
+      }
+
+      btnViewChart.addEventListener('click', () => setGachaSubview('chart'));
+      btnViewMilestones.addEventListener('click', () => setGachaSubview('milestones'));
 
       function setActiveTab(tab) {
         activeTab = tab === 'build' ? 'build' : 'gacha';
@@ -2099,7 +2174,6 @@
         statInputs: document.getElementById('buildStatInputs'),
         heroRing: document.getElementById('buildHeroRing'),
         heroPct: document.getElementById('buildHeroPct'),
-        statusBadge: document.getElementById('buildStatusBadge'),
         heroTitle: document.getElementById('buildHeroTitle'),
         heroChips: document.getElementById('buildHeroChips'),
         statBars: document.getElementById('buildStatBars'),
@@ -2235,14 +2309,15 @@
         });
 
         const avgPct = requiredEntered > 0 ? (ratioSum / requiredTotal) * 100 : null;
-        let overall = 'unentered';
-        if (requiredEntered === 0) overall = 'unentered';
-        else if (passed === requiredTotal && requiredTotal > 0) overall = 'pass';
-        else if (avgPct >= 90) overall = 'near';
-        else if (avgPct >= 75) overall = 'wip';
-        else overall = 'low';
+        let tier = 'none';
+        if (requiredEntered > 0) {
+          if (passed === requiredTotal && requiredTotal > 0) tier = 'green';
+          else if (avgPct >= 85) tier = 'yellow';
+          else if (avgPct >= 65) tier = 'orange';
+          else tier = 'red';
+        }
 
-        return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, overall };
+        return { preset, presetIdx: idx, rows, requiredTotal, requiredEntered, passed, avgPct, tier };
       }
 
       function formatStatValue(key, val) {
@@ -2324,7 +2399,9 @@
           let dot = '';
           if (saved) {
             const ev = evaluateChar(c);
-            dot = `<span class="status-dot ${ev.overall === 'pass' ? 'pass' : 'wip'}" aria-hidden="true"></span>`;
+            if (ev.tier !== 'none') {
+              dot = `<span class="status-dot tier-${ev.tier}" aria-hidden="true"></span>`;
+            }
           }
           return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="char-item-name">${escapeHtml(c.name)}</span>${dot}</button>`;
         }).join('');
@@ -2345,20 +2422,19 @@
         const pct = ev.avgPct === null ? 0 : ev.avgPct;
         const offset = circumference * (1 - pct / 100);
 
-        const statusMap = {
-          unentered: { text: '미입력', cls: 'status-unentered', color: 'var(--border-strong)' },
-          pass: { text: '잘 키움', cls: 'status-safe', color: 'var(--gold)' },
-          near: { text: '거의 완성', cls: 'status-even', color: 'var(--gold)' },
-          wip: { text: '육성 중', cls: 'status-likely', color: 'var(--cyan)' },
-          low: { text: '부족', cls: 'status-low', color: 'var(--danger)' }
+        const tierColors = {
+          none: { ring: 'var(--border-strong)', text: 'var(--text-muted)' },
+          red: { ring: 'var(--tier-red)', text: 'var(--tier-red)' },
+          orange: { ring: 'var(--tier-orange)', text: 'var(--tier-orange)' },
+          yellow: { ring: 'var(--tier-yellow)', text: 'var(--tier-yellow)' },
+          green: { ring: 'var(--tier-green)', text: 'var(--tier-green)' }
         };
-        const st = statusMap[ev.overall];
+        const tc = tierColors[ev.tier] || tierColors.none;
 
         buildEls.heroRing.style.strokeDashoffset = offset.toFixed(2);
-        buildEls.heroRing.style.stroke = st.color;
+        buildEls.heroRing.style.stroke = tc.ring;
         buildEls.heroPct.textContent = ev.avgPct === null ? '-' : `${ev.avgPct.toFixed(0)}%`;
-        buildEls.statusBadge.textContent = st.text;
-        buildEls.statusBadge.className = `status-badge ${st.cls}`;
+        buildEls.heroPct.style.color = tc.text;
         buildEls.heroTitle.textContent = `${char.name} · ${ev.preset.label}`;
 
         const chips = [
@@ -2373,12 +2449,12 @@
           const meta = STAT_META[r.key];
           let badgeHtml = '';
           let barColor = 'var(--cyan)';
-          if (r.status === 'pass') {
-            badgeHtml = `<span class="delta-badge delta-pass">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
-            barColor = 'var(--gold)';
-          } else if (r.status === 'miss') {
-            badgeHtml = `<span class="delta-badge delta-miss">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
-            barColor = 'var(--cyan)';
+          if (r.status === 'pass' || r.status === 'miss') {
+            const rowTier = r.status === 'pass'
+              ? 'green'
+              : (r.ratio >= 0.85 ? 'yellow' : (r.ratio >= 0.65 ? 'orange' : 'red'));
+            badgeHtml = `<span class="delta-badge delta-tier-${rowTier}">${escapeHtml(formatDelta(r.key, r.delta))}</span>`;
+            barColor = `var(--tier-${rowTier})`;
           } else if (r.status === 'opt') {
             badgeHtml = `<span class="delta-badge delta-opt">유효옵</span>`;
             barColor = 'var(--cyan)';
@@ -2578,6 +2654,12 @@
       renderBuildFilters();
       renderBuildCharGrid();
       renderBuildSelected();
+
+      try {
+        setGachaSubview(localStorage.getItem(GACHA_SUBVIEW_KEY) || 'chart');
+      } catch (e) {
+        setGachaSubview('chart');
+      }
 
       try {
         setActiveTab(localStorage.getItem(ACTIVE_TAB_KEY) || 'gacha');
