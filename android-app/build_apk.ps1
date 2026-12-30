@@ -69,8 +69,8 @@ $unalignedApk = Join-Path $buildDir "unaligned.apk"
     --java $genDir `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
-    --version-code 4 `
-    --version-name "1.3.0" `
+    --version-code 5 `
+    --version-name "1.3.1" `
     $resZip
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
@@ -118,7 +118,7 @@ if (-not (Test-Path $keystore)) {
     if ($LASTEXITCODE -ne 0) { throw "keytool failed" }
 }
 
-$outApk = Join-Path $distDir "wuwa-convene-calc.apk"
+$outApk = Join-Path $distDir "astro-waves.apk"
 & $apksigner sign `
     --ks $keystore `
     --ks-key-alias $keyAlias `

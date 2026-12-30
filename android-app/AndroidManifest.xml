@@ -6,7 +6,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="명조 튜닝 계산기"
+        android:label="Astro Waves"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
