@@ -38,6 +38,7 @@ New-Item -ItemType Directory -Force -Path `
     $assetsDir, `
     (Join-Path $assetsDir "data"), `
     (Join-Path $assetsDir "assets"), `
+    (Join-Path $assetsDir "assets\chars"), `
     $genDir, `
     $classesDir, `
     $dexDir, `
@@ -49,6 +50,7 @@ New-Item -ItemType Directory -Force -Path `
 Copy-Item (Join-Path $rootDir "index.html") (Join-Path $assetsDir "index.html") -Force
 Copy-Item (Join-Path $rootDir "data\character-benchmarks.js") (Join-Path $assetsDir "data\character-benchmarks.js") -Force
 Copy-Item (Join-Path $rootDir "assets\*.webp") (Join-Path $assetsDir "assets\") -Force
+Copy-Item (Join-Path $rootDir "assets\chars\*.webp") (Join-Path $assetsDir "assets\chars\") -Force
 
 Copy-Item (Join-Path $rootDir "assets\brand-logo.webp") (Join-Path $appDir "res\drawable-nodpi\brand_logo.webp") -Force
 Copy-Item (Join-Path $rootDir "assets\brand-logo.webp") (Join-Path $appDir "res\mipmap-xxhdpi\ic_launcher.webp") -Force
@@ -69,8 +71,8 @@ $unalignedApk = Join-Path $buildDir "unaligned.apk"
     --java $genDir `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
-    --version-code 5 `
-    --version-name "1.3.1" `
+    --version-code 6 `
+    --version-name "1.4.0" `
     $resZip
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
