@@ -832,9 +832,12 @@
 
     @media (max-width: 520px) {
       #buildHeroChips {
-        max-width: 300px;
+        width: fit-content;
+        max-width: 100%;
+        grid-template-columns: repeat(2, auto);
+        justify-content: center;
+        gap: 8px 28px;
         margin: 2px auto 0;
-        width: 100%;
       }
     }
 
@@ -1699,12 +1702,14 @@
 
     .guide-notes {
       margin: 0;
-      padding-left: 16px;
-      font-size: 12.5px;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      line-height: 1.5;
       color: var(--text-secondary);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       word-break: keep-all;
     }
   </style>
