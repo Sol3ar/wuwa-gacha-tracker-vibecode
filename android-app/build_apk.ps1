@@ -52,8 +52,8 @@ Copy-Item (Join-Path $rootDir "data\character-benchmarks.js") (Join-Path $assets
 Copy-Item (Join-Path $rootDir "assets\*.webp") (Join-Path $assetsDir "assets\") -Force
 Copy-Item (Join-Path $rootDir "assets\chars\*.webp") (Join-Path $assetsDir "assets\chars\") -Force
 
-Copy-Item (Join-Path $rootDir "assets\brand-logo.webp") (Join-Path $appDir "res\drawable-nodpi\brand_logo.webp") -Force
-Copy-Item (Join-Path $rootDir "assets\brand-logo.webp") (Join-Path $appDir "res\mipmap-xxhdpi\ic_launcher.webp") -Force
+Copy-Item (Join-Path $rootDir "assets\app-icon.webp") (Join-Path $appDir "res\drawable-nodpi\brand_logo.webp") -Force
+Copy-Item (Join-Path $rootDir "assets\app-icon.webp") (Join-Path $appDir "res\mipmap-xxhdpi\ic_launcher.webp") -Force
 
 # 2. Compile resources
 Write-Host "[1/6] Compiling resources with aapt2..."
@@ -71,8 +71,8 @@ $unalignedApk = Join-Path $buildDir "unaligned.apk"
     --java $genDir `
     --min-sdk-version 24 `
     --target-sdk-version 35 `
-    --version-code 6 `
-    --version-name "1.4.0" `
+    --version-code 7 `
+    --version-name "1.4.1" `
     $resZip
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
