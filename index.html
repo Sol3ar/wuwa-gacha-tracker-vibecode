@@ -1712,6 +1712,46 @@
       gap: 5px;
       word-break: keep-all;
     }
+
+    .char-item.is-coming-soon {
+      color: var(--text-muted);
+    }
+
+    .app-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      z-index: 200;
+      transform: translate(-50%, 10px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--tooltip-bg);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: var(--badge-shadow);
+      transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease-out;
+    }
+
+    .app-toast.is-visible {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-toast {
+        transform: translate(-50%, 0);
+        transition: opacity 0.15s ease-out;
+      }
+      .app-toast.is-visible {
+        transform: translate(-50%, 0);
+      }
+    }
   </style>
 </head>
 <body>
@@ -2103,6 +2143,8 @@
       </div>
     </div>
   </div>
+
+  <div id="appToast" class="app-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="data/character-benchmarks.js"></script>
   <script>
@@ -2682,7 +2724,8 @@
         sheetCloseBtn: document.getElementById('charPickerCloseBtn'),
         search: document.getElementById('buildSearch'),
         elemFilters: document.getElementById('buildElemFilters'),
-        charGrid: document.getElementById('buildCharGrid')
+        charGrid: document.getElementById('buildCharGrid'),
+        toast: document.getElementById('appToast')
       };
 
       const STAT_KEYS = ['atk', 'hp', 'def', 'critRate', 'critDmg', 'er'];
@@ -2695,8 +2738,10 @@
         er: { label: '공효', unit: '%', step: '0.1', inputmode: 'decimal' }
       };
 
+      const firstSelectableChar = buildChars.find((c) => !c.comingSoon) || buildChars[0];
+
       let buildState = {
-        selectedId: buildChars[0] ? buildChars[0].id : '',
+        selectedId: firstSelectableChar ? firstSelectableChar.id : '',
         selectedElement: '전체',
         records: {}
       };
@@ -2704,6 +2749,18 @@
       let pureHealerExcludeCrit = false;
       let sheetOpen = false;
       let sheetCloseTimer = null;
+      let appToastTimer = null;
+
+      function showAppToast(message) {
+        if (!buildEls.toast) return;
+        buildEls.toast.textContent = message;
+        buildEls.toast.classList.add('is-visible');
+        if (appToastTimer) clearTimeout(appToastTimer);
+        appToastTimer = setTimeout(() => {
+          buildEls.toast.classList.remove('is-visible');
+          appToastTimer = null;
+        }, 1800);
+      }
 
       function escapeHtml(str) {
         return String(str)
@@ -2733,7 +2790,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
-              if (parsed.selectedId && buildCharMap[parsed.selectedId]) {
+              if (parsed.selectedId && buildCharMap[parsed.selectedId] && !buildCharMap[parsed.selectedId].comingSoon) {
                 buildState.selectedId = parsed.selectedId;
               }
               if (typeof parsed.selectedElement === 'string') {
@@ -2771,6 +2828,8 @@
       }
 
       function hasSavedStats(charId) {
+        const char = buildCharMap[charId];
+        if (char && char.comingSoon) return false;
         const rec = buildState.records[charId];
         if (!rec) return false;
         return STAT_KEYS.some((k) => typeof rec[k] === 'number' && Number.isFinite(rec[k]));
@@ -3035,18 +3094,25 @@
         }
 
         buildEls.charGrid.innerHTML = filtered.map((c) => {
-          const isActive = c.id === buildState.selectedId;
-          const saved = hasSavedStats(c.id);
+          const isComingSoon = !!c.comingSoon;
+          const isActive = !isComingSoon && c.id === buildState.selectedId;
+          const saved = !isComingSoon && hasSavedStats(c.id);
           let dotCls = 'is-empty';
           if (saved) {
             const ev = evaluateChar(c);
             dotCls = getTierDotClass(ev.tier);
           }
-          return `<button type="button" class="char-item${isActive ? ' active' : ''}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span class="char-item-name">${escapeHtml(c.name)}</span></button>`;
+          const cls = `char-item${isActive ? ' active' : ''}${isComingSoon ? ' is-coming-soon' : ''}`;
+          return `<button type="button" class="${cls}" role="option" aria-selected="${isActive}" data-char-id="${escapeHtml(c.id)}"><span class="status-dot ${dotCls}" aria-hidden="true"></span><span class="char-item-name">${escapeHtml(c.name)}</span></button>`;
         }).join('');
 
         buildEls.charGrid.querySelectorAll('.char-item').forEach((btn) => {
           btn.addEventListener('click', () => {
+            const targetChar = buildCharMap[btn.dataset.charId];
+            if (targetChar && targetChar.comingSoon) {
+              showAppToast('To be continued');
+              return;
+            }
             buildState.selectedId = btn.dataset.charId;
             saveBuildState();
             if (buildSearchQuery) {
@@ -3223,7 +3289,8 @@
       bindAvatarFallback(buildEls.ringAvatarWrap, buildEls.ringAvatar);
 
       function renderBuildSelected() {
-        const char = buildCharMap[buildState.selectedId] || buildChars[0];
+        let char = buildCharMap[buildState.selectedId];
+        if (!char || char.comingSoon) char = firstSelectableChar;
         if (!char) return;
         buildState.selectedId = char.id;
         const { preset, idx } = getPreset(char);
